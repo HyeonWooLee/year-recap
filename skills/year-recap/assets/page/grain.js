@@ -1,0 +1,2 @@
+// 화면에 얹는 고운 입자
+{const el=document.getElementById('gr');if(el){const c=document.createElement('canvas');c.width=c.height=360;const x=c.getContext('2d'),m=x.createImageData(360,360);for(let i=0;i<m.data.length;i+=4){const v=(Math.random()+Math.random()+Math.random()-1.5)*.13;m.data[i]=m.data[i+1]=m.data[i+2]=v>0?255:0;m.data[i+3]=Math.abs(v)*255}x.putImageData(m,0,0);el.style.backgroundImage=`url(${c.toDataURL()})`}}
