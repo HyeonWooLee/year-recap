@@ -7,4 +7,4 @@ dawn:{n:'새벽',c:['#1b1a33','#f5f1f6','#d9638c','#5559cc','#cdd0f5','#f9dbe4',
 moss:{n:'이끼',c:['#14231c','#f4f3e8','#a97c14','#2c6a52','#b5d6bf','#efe6bd','#e3e4d3','#cbd0be','#8b9a8c'],o2:'#ecca62',g:.25},
 mono:{n:'파랑',c:['#0d1433','#f1f4fc','#5f7df0','#2740c4','#b9c7fb','#dde6ff','#dfe5f4','#c8d0e6','#8c97bd'],o2:'#a9bcff',g:.25},
 now:{n:'선명하게',c:KEY,o2:'#ff4a1c',g:1}};
-const THEME0='dusk';// 기본 테마. 나머지는 완성된 리캡에서 보는 사람이 고른다
+const THEME0='dusk';// 만들 때 뽑힌 테마로 바뀐다(make.mjs). 나머지는 완성된 리캡에서 보는 사람이 고른다

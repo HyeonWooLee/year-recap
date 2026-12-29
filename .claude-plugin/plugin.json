@@ -1,6 +1,6 @@
 {
   "name": "year-recap",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "한 해 동안 AI와 나눈 말을 세어 순위 카드와 영상으로 보여 주는 연말 리캡 스킬",
   "author": { "name": "HyeonWooLee" },
   "license": "MIT"

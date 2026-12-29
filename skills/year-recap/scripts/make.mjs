@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 한 번에 만들기: node make.mjs recap.json <나올 폴더> [--theme dusk] [--page | --stills] [--width 1080]
+//   색은 처음 만들 때 랜덤으로 뽑고, 같은 폴더에 다시 만들면 그 색을 그대로 쓴다. --theme을 적으면 그 색으로 바꾼다
 //   --page 화면만, --stills 화면과 그림만(몇 초), 아무것도 없으면 영상까지(3분쯤)
 // 다시 부르면 바뀐 장과 남은 것만 만든다. 할 수 없는 것은 빼고, 무엇을 왜 뺐는지 끝에 알린다
 import fs from 'node:fs';
@@ -12,8 +13,10 @@ import { page, THEMES } from './page.mjs';
 import { build } from './cards.mjs';
 import { canvasLib } from './render.mjs';
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A.splice(i, 2)[1]; }, flag = k => { const i = A.indexOf('--' + k); return i >= 0 && !!A.splice(i, 1); };
-const theme = opt('theme', THEMES.THEME0), W = +opt('width', 1080), only = flag('page'), pics = flag('stills'), [src, dir] = A;
+const asked = opt('theme'), W = +opt('width', 1080), only = flag('page'), pics = flag('stills'), [src, dir] = A;
+const last = () => { try { const t = /const THEME0='(\w+)'/.exec(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'))?.[1]; return THEMES.THEMES[t] && t; } catch { } }, dice = () => { const k = Object.keys(THEMES.THEMES); return k[crypto.randomInt(k.length)]; };
 if (!src || !dir) { console.error('쓰는 법: node make.mjs recap.json <나올 폴더> [--theme dusk] [--page | --stills] [--width 1080]'); process.exit(2); }
+const theme = asked ?? last() ?? dice();
 try {
   const R = JSON.parse(fs.readFileSync(src, 'utf8')), C = build(R), N = C.length, keep = path.join(dir, '.parts'), P = f => path.join(dir, f); fs.mkdirSync(keep, { recursive: true });
   // 파일마다 무엇으로 만들었는지 적어 둔다. 그 장의 내용, 색, 그리는 코드가 그대로면 다시 만들지 않는다
