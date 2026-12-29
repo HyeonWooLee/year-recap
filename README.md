@@ -15,7 +15,7 @@
 /plugin install year-recap@year-recap
 ```
 
-**claude.ai**: [Releases](https://github.com/HyeonWooLee/year-recap/releases/latest)에서 `year-recap.zip`을 받아 스킬로 올려요. 올리는 자리는 [도움말](https://support.claude.com/en/articles/12512180-use-skills-in-claude)에 있어요.
+**claude.ai**: [year-recap.zip](https://github.com/HyeonWooLee/year-recap/raw/main/year-recap.zip)을 받아 스킬로 올려요. 올리는 자리는 [도움말](https://support.claude.com/en/articles/12512180-use-skills-in-claude)에 있어요.
 
 ## 쓰기
 
