@@ -39,7 +39,7 @@
 1. `show`로 해와 앞 계정을 확인하고, 같은 해와 시간대로 모은다. 1번의 `gather`에 두 가지를 더 붙인다.
 
    ```bash
-   node $S/count.mjs gather --year 2026 --tz Asia/Seoul --out $W --history ~/.claude/history.jsonl --export conversations.json --handoff recap-handoff-2026.json --label 개인
+   node $S/count.mjs gather --year 2026 --tz Asia/Seoul --out $W --auto --handoff recap-handoff-2026.json --label 개인
    ```
 
    클로드 코드와 코덱스 기록은 계정이 아니라 컴퓨터에 쌓인다. 다른 컴퓨터의 코덱스도 계정 하나처럼 더한다. 한 컴퓨터에서 두 계정을 쓰면 첫 리캡에 이미 다 들어 있다. `--handoff`가 앞 계정이 센 말을 알아보고 빼며(`다른계정`), 앞 계정에서 빼 달라고 한 말도 되살리지 않는다. 남는 말이 없다고 나오면 첫 리캡이 이미 전부라고 알리고 멈춘다.
