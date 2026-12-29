@@ -29,7 +29,7 @@ const KIND = {
   longest: { head: '오래 한 일', unit: '일', base: I, ink: Wt, top: O },
   words: { head: '새로 쓴 말', unit: '번', base: '#e4e2dc', ink: I, top: O },
   worry: { head: '많이 한 고민', unit: '번', base: '#b9c4ff', ink: I, top: B },
-  swears: { head: '많이 한 욕', unit: '번', base: I, ink: Wt, top: O },
+  swears: { head: '답답할 때 한 말', unit: '번', base: I, ink: Wt, top: O },
 };
 const CALM = 13.85;
 const TOP = 46, TH = 58, L0 = 120, L1 = 584, LB = 17; // 제목 자리와 높이, 목록의 위아래, 순위 줄의 높이
