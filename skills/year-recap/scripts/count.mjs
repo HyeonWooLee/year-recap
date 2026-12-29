@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 내가 한 말을 모아서 센다. 카드에 오르는 숫자는 모두 여기서 나온다
-//   node count.mjs gather --year 2026 --out work [--history ~/.claude/history.jsonl] [--export conversations.json] [--lines says.jsonl] [--skip 말,말] [--tz Asia/Seoul]
+//   node count.mjs gather --year 2026 --out work [--history ~/.claude/history.jsonl] [--codex ~/.codex] [--export conversations.json] [--lines says.jsonl] [--skip 말,말] [--tz Asia/Seoul]
 //     다른 계정의 핸드오프에 더할 때는 --handoff recap-handoff-2026.json --label 개인. 거기서 이미 센 말은 뺀다 (references/accounts.md)
 //   node count.mjs report --out work                 후보를 추린 report.json (읽고 고르기용)
 //   node count.mjs say    --out work "다시 해줘|다시 해봐"   그 말들이 나온 횟수와 달, 보기
@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { mark, seen } from './handoff.mjs';
+import { codex } from './codex.mjs';
 const A = process.argv.slice(2), cmd = A.shift(), opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A.splice(i, 2)[1]; }, all = k => { const r = []; let v; while ((v = opt(k)) != null) r.push(v); return r; };
 const out = opt('out', 'work'), tz = opt('tz', Intl.DateTimeFormat().resolvedOptions().timeZone), limit = +opt('limit', 40), home = p => p.replace(/^~(?=\/)/, os.homedir()), die = m => { console.error(m); process.exit(2); };
 const pack = v => '{\n' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ': ' + (Array.isArray(x) ? '[\n' + x.map(y => ' ' + JSON.stringify(y)).join(',\n') + '\n]' : JSON.stringify(x))).join(',\n') + '\n}\n';
@@ -36,9 +37,10 @@ if (cmd == 'gather') {
     const long = s.length > 600 || s.split('\n').length > 14; if (long) drop.붙여넣음++; L.push({ t: at, d: w.d, h: w.h, from, where, id, k: mark({ t: at, say: s }), say: long ? tidy(s).trim().slice(0, 160) : s, ...(long ? { long: 1 } : {}) }); src[from] = (src[from] ?? 0) + 1;
     const q = T.get(from + id) ?? { id, from, title: where, a: w.d, b: w.d, n: 0, first: s.slice(0, 90) }; q.a = q.a < w.d ? q.a : w.d; q.b = q.b > w.d ? q.b : w.d; q.n++; T.set(from + id, q); };
   for (const p of all('history').map(home)) for (const r of jsonl(p)) add('claude-code', r.timestamp, r.display, path.basename(r.project ?? ''), r.sessionId ?? `${path.basename(r.project ?? '')} ${when(r.timestamp).d}`);
-  for (const p of all('export').map(home)) for (const c of [].concat(JSON.parse(fs.readFileSync(p, 'utf8')))) for (const m of c.chat_messages ?? []) if (m.sender == 'human') add('claude.ai', m.created_at ?? c.created_at, m.text || (m.content ?? []).filter(x => x.type == 'text').map(x => x.text).join('\n'), c.name ?? '', c.uuid);
+  for (const p of all('codex').map(home)) { let c; try { c = codex(p); } catch (e) { die(e.message); } drop.자동 += c.auto; if (c.unread) console.error(`주의: 코덱스 대화 파일 ${c.unread}개를 못 읽었어요. 압축된 옛 대화라면 Node 22.15 이상에서 읽을 수 있어요.`); for (const r of c.says) add('codex', r.t, r.say, r.where, r.id); }
+  const got = new Set; for (const p of all('export').map(home)) for (const c of [].concat(JSON.parse(fs.readFileSync(p, 'utf8')))) for (const m of c.chat_messages ?? []) if (m.sender == 'human' && !(m.uuid && (got.has(m.uuid) || !got.add(m.uuid)))) add('claude.ai', m.created_at ?? c.created_at, m.text || (m.content ?? []).filter(x => x.type == 'text').map(x => x.text).join('\n'), c.name ?? '', c.uuid);
   for (const p of all('lines').map(home)) for (const r of jsonl(p)) add(r.from ?? '기타', r.t, r.say, r.title ?? '', r.id ?? r.title ?? '');
-  if (!L.length) die((drop.다른계정 ? '이 기록은 핸드오프의 다른 계정에서 이미 다 셌어요. 같은 컴퓨터의 클로드 코드 기록은 계정이 달라도 하나예요. ' : '모인 말이 없어요. 파일 자리와 해를 확인해 주세요. ') + ' 뺀 것: ' + JSON.stringify(drop)); L.sort((a, b) => a.t - b.t); fs.mkdirSync(out, { recursive: true }); save('says.jsonl', L.map(r => JSON.stringify(r)).join('\n') + '\n');
+  if (!L.length) die((drop.다른계정 ? '이 기록은 핸드오프의 다른 계정에서 이미 다 셌어요. 같은 컴퓨터의 클로드 코드와 코덱스 기록은 계정이 달라도 하나예요. ' : '모인 말이 없어요. 파일 자리와 해를 확인해 주세요. ') + ' 뺀 것: ' + JSON.stringify(drop)); L.sort((a, b) => a.t - b.t); fs.mkdirSync(out, { recursive: true }); save('says.jsonl', L.map(r => JSON.stringify(r)).join('\n') + '\n');
   const C = [...T.values()].sort((a, b) => a.a < b.a ? -1 : 1); save('chats.tsv', 'id\t출처\t처음\t마지막\t말\t제목\t첫마디\n' + C.map(q => [q.id, q.from, q.a, q.b, q.n, q.title, q.first].map(v => String(v).replace(/\s+/g, ' ')).join('\t')).join('\n') + '\n'); save('left.json', left); save('gather.json', { year, tz, 말: L.length, 대화: C.length, 출처: src, 출처별기간: Object.fromEntries(Object.keys(src).map(f => { const q = L.filter(r => r.from == f); return [f, `${q[0].d}~${q.at(-1).d}`]; })), 처음: L[0].d, 마지막: L.at(-1).d, 뺀것: drop }); console.log(fs.readFileSync(F('gather.json'), 'utf8')); if (/^(UTC|Etc|GMT)/.test(tz)) console.log(`주의: 시간대가 ${tz}예요. 그 사람이 다른 곳에 살면 --tz Asia/Seoul 처럼 다시 모아 주세요. 날짜와 '밤 열한 시' 같은 말이 달라져요.`);
 } else if (cmd == 'report') {
   const priv = PRIV; const L = need(), G = JSON.parse(fs.readFileSync(F('gather.json'))), S0 = L.filter(r => !r.long), S = S0.filter(r => !priv.test(r.say)), ph = new Map(), wd = new Map(), add = (m, k, r, raw) => { const q = m.get(k) ?? { n: 0, as: {}, days: new Set, m: {}, chats: new Set }; q.n++; q.as[raw] = (q.as[raw] ?? 0) + 1; q.days.add(r.d); q.chats.add(r.id); q.m[+r.d.slice(5, 7)] = (q.m[+r.d.slice(5, 7)] ?? 0) + 1; m.set(k, q); };
@@ -71,7 +73,7 @@ if (cmd == 'gather') {
 } else if (cmd == 'pool') {
   // 첫 계정이 순위 후보로 세지 않은 말도 나중에 찾아볼 수 있게, 세 번 이상 나온 짧은 말만 종류마다 500개까지. 한두 번 나온 말과 사적인 말은 넣지 않는다
   const safe = t => !/@|^\d|\d+\s?(번|호|장|월|일|개|시|분)|\d{4,}|\d[\d-]{6,}/.test(t) && key(t).length <= 12, bag = L => { const m = new Map; for (const { t, d, w } of L) { const k = key(t); if (!k || !safe(t)) continue; const q = m.get(k) ?? { say: t, n: 0, w, d }; q.n++; if (d < q.d) q.d = d; m.set(k, q); } return m; }, best = m => top(m, 9e9).filter(([, q]) => q.n > 2).slice(0, 500).map(([, q]) => [q.say, q.n, q.d]);
-  const S = need().filter(r => !r.long && !PRIV.test(r.say)), T = fs.readFileSync(F('chats.tsv'), 'utf8').split('\n').slice(1).filter(Boolean).map(l => l.split('\t')).filter(r => r[1] != 'claude-code' && !PRIV.test(r[5])), G = [];
+  const S = need().filter(r => !r.long && !PRIV.test(r.say)), T = fs.readFileSync(F('chats.tsv'), 'utf8').split('\n').slice(1).filter(Boolean).map(l => l.split('\t')).filter(r => !['claude-code', 'codex'].includes(r[1]) && !PRIV.test(r[5])), G = [];
   for (const r of S) for (const p of tidy(r.say).split(/[\n.!?~…,]+/)) { const w = p.trim().split(/\s+/).map(x => x.replace(/[^\p{L}\p{N}]/gu, '')).filter(x => key(x)); for (let i = 0; i < w.length; i++) for (let n = 1; n <= 3 && i + n <= w.length; n++) G.push({ t: w.slice(i, i + n).join(' '), d: r.d, w: n }); }
   // 더 긴 말에 늘 붙어 다니는 조각은 뺀다
   const g = bag(G), by = new Map; for (const [, q] of g) if (q.n > 1) { const w = q.say.split(' '); for (let i = 0; i < w.length; i++) for (let n = 1; n < w.length && i + n <= w.length; n++) { const k = w.slice(i, i + n).join(' '); by.set(k, Math.max(by.get(k) ?? 0, q.n)); } } for (const [k, q] of g) if ((by.get(q.say) ?? 0) >= q.n) g.delete(k);

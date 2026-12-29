@@ -1,7 +1,7 @@
 ---
 name: year-recap
 description: 한 해 동안 AI와 나눈 말을 세어, 한 장에 한 주제씩 순위로 보여 주는 연말 리캡(많이 한 말, 많이 한 일, 오래 한 일 같은 순위표. 화면, 전체 영상, 장별 반복 영상, 스틸컷)을 만든다. "올해 리캡", "연말 결산", "2026 돌아보기", "올해 내가 AI한테 뭐라고 했나", "year in review", "wrapped 만들어줘"처럼 한 해를 돌아보거나 공유할 연말 카드를 원할 때 쓴다. 이미 만든 리캡의 내용, 색, 영상을 고치거나, recap-handoff 파일로 여러 계정의 리캡을 하나로 합칠 때도 쓴다. 회사 실적 보고서나 월간 업무 보고에는 쓰지 않는다.
-compatibility: Node 18 이상. 영상에는 ffmpeg와 @napi-rs/canvas가 더 필요하고, 없으면 화면과 스틸컷까지 만든다.
+compatibility: 클로드 채팅(코드 실행을 켠 것), 클로드 코드, 코덱스. Node 18 이상. 영상에는 ffmpeg와 @napi-rs/canvas가 더 필요하고, 없으면 화면과 스틸컷까지 만든다.
 ---
 
 # 올해 리캡
@@ -9,6 +9,8 @@ compatibility: Node 18 이상. 영상에는 ffmpeg와 @napi-rs/canvas가 더 필
 한 해의 기록에서 **진짜 말**을 찾아 순위로 보여 준다. 한 장에는 한 주제만 둔다. "많이 한 말"이면 많이 한 말만 1위부터 늘어놓는다. 재미는 숫자가 아니라 "이거 완전 나네" 하는 말에서 나오므로 말은 크게, 횟수는 작게 나온다. 그래서 카드에 오르는 말과 숫자는 모두 기록에 근거가 있어야 하고, 근거가 없으면 그 카드는 뺀다.
 
 `S`는 이 스킬의 `scripts` 폴더, `W`는 작업 폴더다. 둘 다 `/`로 시작하는 전체 자리로 쓴다. 작업 폴더에는 그 사람의 말이 그대로 모이므로 공유 폴더나 저장소 밖에 둔다.
+
+클로드 채팅이나 코덱스에서 돌고 있으면 [references/places.md](references/places.md)를 먼저 읽는다. 기록을 가져오는 법, 첫 질문, 건네는 법이 다르다. 자기 컴퓨터의 `~/.claude`를 볼 수 없는 빈 컴퓨터라면 클로드 채팅으로 본다.
 
 그 사람이 `recap-handoff-….json` 파일을 가져왔으면 [references/accounts.md](references/accounts.md)의 '나'부터 읽는다. 다른 계정의 결과에 이 계정을 더하는 일이다.
 
@@ -35,15 +37,16 @@ compatibility: Node 18 이상. 영상에는 ffmpeg와 @napi-rs/canvas가 더 필
 쓸 수 있는 기록을 확인하고 모은다. 자리와 얻는 법은 [references/records.md](references/records.md)에 있다.
 
 - 클로드 코드: `~/.claude/history.jsonl` (한 해치 말과 시각이 남아 있어 가장 좋다)
+- 코덱스: `~/.codex` 폴더. 이 컴퓨터에 있으면 클로드 코드 기록과 함께 센다
 - claude.ai: 설정에서 내보낸 `conversations.json`
 - 그 밖: 대화 목록이나 대화 읽기 도구로 읽은 말을 `{"t","say","title","id"}` 한 줄씩 적은 파일
 
 ```bash
-node $S/count.mjs gather --year 2026 --tz Asia/Seoul --out $W --history ~/.claude/history.jsonl --export ~/Downloads/conversations.json --skip "빼 달라고 한 주제"
+node $S/count.mjs gather --year 2026 --tz Asia/Seoul --out $W --history ~/.claude/history.jsonl --codex ~/.codex --export ~/Downloads/conversations.json --skip "빼 달라고 한 주제"
 node $S/count.mjs report --out $W
 ```
 
-`--skip`은 쉼표로 여러 개를 적는다. 폴더 이름이나 말에 그 글자가 든 줄이 빠진다. `--tz`는 그 사람이 사는 곳이다. 클라우드 컴퓨터는 UTC라서 빼먹으면 날짜와 '밤 열한 시' 같은 말이 틀린다.
+`--history`, `--codex`, `--export`는 있는 것만 적는다. `--skip`은 쉼표로 여러 개를 적는다. 폴더 이름이나 말에 그 글자가 든 줄이 빠진다. `--tz`는 그 사람이 사는 곳이다. 클라우드 컴퓨터는 UTC라서 빼먹으면 날짜와 '밤 열한 시' 같은 말이 틀린다.
 
 슬랙, 메일, 메신저는 그 사람이 이번에 읽어 달라고 했을 때만 읽는다. 다른 사람의 말이 섞여 있어서다.
 
@@ -61,7 +64,7 @@ node $S/count.mjs report --out $W
 | `longest` | 오래 한 일 | 처음과 마지막 날 사이 |
 | `words` | 새로 쓴 말 | 그해 처음 나온 말 |
 | `worry` | 많이 한 고민 | 되풀이한 고민의 주제 |
-| `swears` | 답답할 때 한 말 | 클로드가 답답하게 굴 때 한 말, 욕도 함께 |
+| `swears` | 답답할 때 한 말 | AI가 답답하게 굴 때 한 말, 욕도 함께 |
 
 이 순서로 놓고, 순위가 세 줄 이상 나오는 장만 쓴다. 제목은 무엇을 늘어놓았는지 그대로 말한다. 영화나 여행에 빗댄 제목, 한 장에 여러 주제를 섞는 구성, 문장 하나만 크게 놓는 장은 만들지 않는다. 보는 사람이 무슨 말인지 모르게 되기 때문이다.
 
@@ -104,6 +107,6 @@ node $S/make.mjs $W/recap.json $W/out            # 2, 3분쯤. 뒤에서 돌리�
 - 화면의 마지막 장에서 전체 영상, 장별 반복 영상, 스틸컷 가운데 이번에 만들어진 것을 골라 저장할 수 있다고 한 줄로 알린다. 어디에 올릴지는 그 사람이 정하고, 올리는 일도 그 사람이 한다.
 - 고른 내용을 장마다 한 줄씩 보여 주고, 바꾸고 싶은 장이 있으면 말해 달라고 한다. 예시로 남은 장이나 기록이 짧아 약한 장이 있으면 먼저 말한다.
 
-- 다른 계정에서도 클로드를 썼다고 했거나, 아직 모르면 리캡 아래에 한 번만 묻는다: "다른 계정에서도 클로드를 쓰셨나요? 이어서 합칠 수 있어요." 쓴다고 하면 [references/accounts.md](references/accounts.md)의 '가'를 따른다.
+- 다른 계정에서도 클로드를 썼다고 했거나, 아직 모르면 리캡 아래에 한 번만 묻는다: "다른 계정이나 다른 컴퓨터에서도 쓰셨나요? 이어서 합칠 수 있어요." 쓴다고 하면 [references/accounts.md](references/accounts.md)의 '가'를 따른다.
 
 바꿔 달라고 하면 `recap.json`에서 그 카드만 고치고 3번부터 다시 한다.
