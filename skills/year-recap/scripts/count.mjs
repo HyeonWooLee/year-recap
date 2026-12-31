@@ -7,6 +7,7 @@
 //   node count.mjs say    --out work "다시 해줘|다시 해봐"   그 말들이 나온 횟수와 달, 보기
 //   node count.mjs find   --out work "정규식" [--limit 40] [--where 프로젝트]   그 말이 든 줄을 시각과 함께. "."이면 그 프로젝트의 모든 말
 //   node count.mjs rank   --out work groups.tsv [--titles]   순위 한 장을 한 번에 세기. 줄마다 이름<탭>정규식. 나온 횟수가 많은 순서로, 보기와 함께. --titles를 붙이거나 파일 이름이 .titles.tsv로 끝나면 말 대신 대화 제목에서 센다
+//   node count.mjs totals --out work                 함께한 날, 나눈 대화, 쓴 토큰 세 장의 내용. recap.json의 cards 맨 앞에 그대로 넣는다
 //   node count.mjs pool   --out work                 세 번 이상 되풀이한 짧은 말과 낱말 (handoff.mjs가 쓴다)
 //   node count.mjs tally  --out work labels.tsv         대화 분류를 세기. 줄마다 id<탭>분야, 또는 프로젝트를 통째로 제목:newsletter<탭>분야 (id로 적은 줄이 먼저)
 import fs from 'node:fs';
@@ -14,7 +15,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { mark, seen } from './handoff.mjs';
 import { codex } from './codex.mjs';
-import { claude, exported, look } from './claude.mjs';
+import { claude, claudeTokens, exported, look, spot } from './claude.mjs';
+import { cards, sumUp } from './totals.mjs';
 const A = process.argv.slice(2), cmd = A.shift(), opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A.splice(i, 2)[1]; }, all = k => { const r = []; let v; while ((v = opt(k)) != null) r.push(v); return r; };
 const out = opt('out', 'work'), tz = opt('tz', Intl.DateTimeFormat().resolvedOptions().timeZone), limit = +opt('limit', 40), home = p => p.replace(/^~(?=\/)/, os.homedir()), die = m => { console.error(m); process.exit(2); };
 const pack = v => '{\n' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ': ' + (Array.isArray(x) ? '[\n' + x.map(y => ' ' + JSON.stringify(y)).join(',\n') + '\n]' : JSON.stringify(x))).join(',\n') + '\n}\n';
@@ -27,11 +29,12 @@ const parts = s => tidy(s).split(/[\n.!?~…]+|(?<=[요다줘죠])\s*,/).map(x =
 // 남에게 보일 카드의 후보에서 미리 빼 두는 말. 다 걸러 내지는 못하니 고른 뒤에 다시 본다
 const PRIV = /(병원|(?<![가-힣])약(을|은|도|이|만)?(?=\s|$)|진단|허리|두통|다이어트|체중|이직|이력서|자기소개서|퇴사|우울|불안장애|임신|수술|통증|대출|부동산|전세|월세|재개발|재건축|분양|분담금|조합원|연봉|월급|빚|적금|주식|코인|청약|보험금|엄마|아빠|남편|아내|여자친구|남자친구|부모님|이혼|결혼)/;
 const need = () => { if (!fs.existsSync(F('says.jsonl'))) die('먼저 gather를 실행해 주세요.'); return jsonl(F('says.jsonl')); };
+const daily = () => { const days = {}, hours = Array(24).fill(0), ids = new Set; for (const r of need()) { const q = days[r.d] ??= [0, new Set]; q[0]++; q[1].add(r.from + r.id); ids.add(r.from + r.id); hours[r.h]++; } return { days: Object.fromEntries(Object.entries(days).map(([d, [n, c]]) => [d, [n, c.size]])), hours, chats: ids.size, tokens: JSON.parse(fs.readFileSync(F('gather.json'), 'utf8')).토큰 ?? [] }; };
 const top = (m, n) => [...m].sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).slice(0, n);
 
 if (cmd == 'look') console.log(JSON.stringify(look(), null, 1));
 else if (cmd == 'gather') {
-  const auto = A.includes('--auto') ? look() : null, twin = new Set;
+  const auto = A.includes('--auto') ? look() : null, twin = new Set, tokens = [];
   const year = +opt('year') || die('--year 2026 처럼 해를 알려 주세요.'), skip = opt('skip', '').split(',').map(s => s.trim()).filter(Boolean), L = [], T = new Map(), src = {}, drop = { 자동: 0, 명령: 0, 붙여넣음: 0, 제외: 0, 다른해: 0, 시각없음: 0, 겹침: 0, 앞날: 0, 다른계정: 0 }, dup = new Set, left = [], hf = opt('handoff'), had = hf ? seen(home(hf), opt('label') ?? die('--label로 이 계정의 이름을 알려 주세요. 예: --label 개인'), year, tz) : null;
   const add = (from, t, say, where, id) => { const at = typeof t == 'number' ? t : Date.parse(t); if (!at) return drop.시각없음++; const w = when(at); if (!w.d.startsWith(year + '-')) return drop.다른해++; if (at > Date.now() + 36e5) return drop.앞날++; const s = String(say ?? '').trim(); if (!s) return; if (skip.some(k => (where + ' ' + s).includes(k))) { left.push(mark({ t: at, say: s })); return drop.제외++; } if (/^\/[\w:-]+(\s|$)/.test(s) || /^[!#]/.test(s)) return drop.명령++; if (/^(<(command|local|system|task|bash)|Caveat:|This session is being continued|\[Request interrupted)/.test(s)) return drop.자동++;
     // 폴더를 베껴 둔 컴퓨터에서는 똑같은 기록이 두 자리에 있다
@@ -44,12 +47,12 @@ else if (cmd == 'gather') {
     const q = T.get(from + id) ?? { id, from, title: where, a: w.d, b: w.d, n: 0, first: s.slice(0, 90) }; q.a = q.a < w.d ? q.a : w.d; q.b = q.b > w.d ? q.b : w.d; q.n++; T.set(from + id, q); };
   for (const p of all('history').map(home)) for (const r of jsonl(p)) add('claude-code', r.timestamp, r.display, path.basename(r.project ?? ''), r.sessionId ?? `${path.basename(r.project ?? '')} ${when(r.timestamp).d}`);
   const read = (from, f, p) => { let c; try { c = f(p); } catch (e) { die(e.message); } drop.자동 += c.auto; if (c.unread) console.error(`주의: ${from} 대화 파일 ${c.unread}개를 못 읽었어요. 코덱스의 압축된 옛 대화라면 Node 22.15 이상에서 읽을 수 있어요.`); for (const r of c.says) add(from, r.t, r.say, r.where, r.id ?? `${r.where} ${when(r.t).d}`); };
-  for (const p of new Set([...all('claude').map(home), ...auto?.클로드코드 ?? []])) read('claude-code', claude, p);
-  for (const p of new Set([...all('codex').map(home), ...auto?.코덱스 ?? []])) read('codex', codex, p);
+  for (const p of new Set([...all('claude').map(home), ...auto?.클로드코드 ?? []])) { read('claude-code', claude, p); const q = claudeTokens(p, year, t => when(t).d); if (q.n) tokens.push({ id: q.id, from: 'claude-code', n: q.n, ...(q.gap ? { 빈곳: q.gap } : {}) }); }
+  for (const p of new Set([...all('codex').map(home), ...auto?.코덱스 ?? []])) { let n = 0; read('codex', h => codex(h, (t, v) => { if (when(t).d.startsWith(`${year}-`)) n += v; }), p); if (n) tokens.push({ id: spot(os.hostname() + p), from: 'codex', n }); }
   const unpack = p => { try { return exported(p); } catch (e) { die(`내보낸 파일을 못 읽었어요: ${p}. ${e.message}`); } }, got = new Set; for (const p of new Set([...all('export').map(home), ...auto?.내보낸파일 ?? []])) for (const c of unpack(p)) for (const m of c.chat_messages ?? []) if (m.sender == 'human' && !(m.uuid && (got.has(m.uuid) || !got.add(m.uuid)))) add('claude.ai', m.created_at ?? c.created_at, m.text || (m.content ?? []).filter(x => x.type == 'text').map(x => x.text).join('\n'), c.name ?? '', c.uuid);
   for (const p of all('lines').map(home)) for (const r of jsonl(p)) add(r.from ?? '기타', r.t, r.say, r.title ?? '', r.id ?? r.title ?? '');
   if (!L.length) die((drop.다른계정 ? '이 기록은 핸드오프의 다른 계정에서 이미 다 셌어요. 같은 컴퓨터의 클로드 코드와 코덱스 기록은 계정이 달라도 하나예요. ' : '모인 말이 없어요. 파일 자리와 해를 확인해 주세요. ') + ' 뺀 것: ' + JSON.stringify(drop)); L.sort((a, b) => a.t - b.t); fs.mkdirSync(out, { recursive: true }); save('says.jsonl', L.map(r => JSON.stringify(r)).join('\n') + '\n');
-  const C = [...T.values()].sort((a, b) => a.a < b.a ? -1 : 1); save('chats.tsv', 'id\t출처\t처음\t마지막\t말\t제목\t첫마디\n' + C.map(q => [q.id, q.from, q.a, q.b, q.n, q.title, q.first].map(v => String(v).replace(/\s+/g, ' ')).join('\t')).join('\n') + '\n'); save('left.json', left); save('gather.json', { year, tz, 말: L.length, 대화: C.length, 출처: src, 출처별기간: Object.fromEntries(Object.keys(src).map(f => { const q = L.filter(r => r.from == f); return [f, `${q[0].d}~${q.at(-1).d}`]; })), 처음: L[0].d, 마지막: L.at(-1).d, 뺀것: drop }); console.log(fs.readFileSync(F('gather.json'), 'utf8')); if (/^(UTC|Etc|GMT)/.test(tz)) console.log(`주의: 시간대가 ${tz}예요. 그 사람이 다른 곳에 살면 --tz Asia/Seoul 처럼 다시 모아 주세요. 날짜와 '밤 열한 시' 같은 말이 달라져요.`);
+  const C = [...T.values()].sort((a, b) => a.a < b.a ? -1 : 1); save('chats.tsv', 'id\t출처\t처음\t마지막\t말\t제목\t첫마디\n' + C.map(q => [q.id, q.from, q.a, q.b, q.n, q.title, q.first].map(v => String(v).replace(/\s+/g, ' ')).join('\t')).join('\n') + '\n'); save('left.json', left); save('gather.json', { year, tz, 말: L.length, 대화: C.length, 출처: src, 출처별기간: Object.fromEntries(Object.keys(src).map(f => { const q = L.filter(r => r.from == f); return [f, `${q[0].d}~${q.at(-1).d}`]; })), 처음: L[0].d, 마지막: L.at(-1).d, 뺀것: drop, 토큰: tokens }); console.log(fs.readFileSync(F('gather.json'), 'utf8')); if (/^(UTC|Etc|GMT)/.test(tz)) console.log(`주의: 시간대가 ${tz}예요. 그 사람이 다른 곳에 살면 --tz Asia/Seoul 처럼 다시 모아 주세요. 날짜와 '밤 열한 시' 같은 말이 달라져요.`);
 } else if (cmd == 'report') {
   const priv = PRIV; const L = need(), G = JSON.parse(fs.readFileSync(F('gather.json'))), S0 = L.filter(r => !r.long), S = S0.filter(r => !priv.test(r.say)), ph = new Map(), wd = new Map(), add = (m, k, r, raw) => { const q = m.get(k) ?? { n: 0, as: {}, days: new Set, m: {}, chats: new Set }; q.n++; q.as[raw] = (q.as[raw] ?? 0) + 1; q.days.add(r.d); q.chats.add(r.id); q.m[+r.d.slice(5, 7)] = (q.m[+r.d.slice(5, 7)] ?? 0) + 1; m.set(k, q); };
   // 조사와 흔한 끝을 떼어 낸 낱말
@@ -78,6 +81,8 @@ else if (cmd == 'gather') {
   const rest = H => { let b = null, w = { 날: 0 }; for (const q of [...H].sort((x, y) => x.d < y.d ? -1 : 1)) { const g = b ? Math.round((Date.parse(q.d) - Date.parse(b)) / 864e5) : 0; if (g > w.날) w = { 날: g, 사이: `${b}~${q.d}` }; const e = q.e ?? q.d; if (!b || e > b) b = e; } return w; };
   const R = G.map(({ name, re }) => { let n = 0; const H = L.filter(r => { const k = [...r.say.matchAll(re)].length; n += k; if (k) hit.set(r, [...hit.get(r) ?? [], name]); return k; }), ds = H.map(r => r.d).sort(), de = H.map(r => r.e ?? r.d).sort(); const pv = H.filter(r => PRIV.test(r.say)).length; return { name, count: titles ? H.length : n, 줄: H.length, ...(pv ? { 건강돈가족으로보이는줄: pv } : {}), 처음: ds[0], 마지막: de.at(-1), 가장긴쉼: rest(H), ...(spans ? { 구간: [...new Set(H.map(q => `${q.d}~${q.e ?? q.d}`))] } : {}), 보기: H.slice(0, 6).map(r => `${r.d} ${r.say.replace(/\s+/g, ' ').slice(0, 110)}`) }; }).sort((a, b) => b.count - a.count);
   console.log(JSON.stringify({ 순위: R, titles, 센곳: titles ? `대화 제목 ${L.length}개` : `말 ${L.length}마디`, 두번센줄: [...hit].filter(([, k]) => k.length > 1).slice(0, 8).map(([r, k]) => `${k.join('+')}: ${r.say.replace(/\s+/g, ' ').slice(0, 80)}`) }, null, 1));
+} else if (cmd == 'totals') {
+  const T = sumUp([daily()]), n = T.tokens.filter(t => t.빈곳); if (A.includes('--raw')) console.log(JSON.stringify(daily())); else { console.log(JSON.stringify({ cards: cards(T) }, null, 1)); for (const t of n) console.error(`주의: 클로드 코드의 토큰 기록이 ${t.빈곳}. 실제로는 더 썼어요.`); }
 } else if (cmd == 'pool') {
   // 첫 계정이 순위 후보로 세지 않은 말도 나중에 찾아볼 수 있게, 세 번 이상 나온 짧은 말만 종류마다 500개까지. 한두 번 나온 말과 사적인 말은 넣지 않는다
   const safe = t => !/@|^\d|\d+\s?(번|호|장|월|일|개|시|분)|\d{4,}|\d[\d-]{6,}/.test(t) && key(t).length <= 12, bag = L => { const m = new Map; for (const { t, d, w } of L) { const k = key(t); if (!k || !safe(t)) continue; const q = m.get(k) ?? { say: t, n: 0, w, d }; q.n++; if (d < q.d) q.d = d; m.set(k, q); } return m; }, best = m => top(m, 9e9).filter(([, q]) => q.n > 2).slice(0, 500).map(([, q]) => [q.say, q.n, q.d]);
@@ -91,4 +96,4 @@ else if (cmd == 'gather') {
   for (const l of fs.readFileSync(A[0] ?? die('labels.tsv 자리를 적어 주세요.'), 'utf8').split('\n').filter(l => l.trim())) { const [id, k] = l.split('\t').map(s => s?.trim()), t = id?.startsWith('제목:') ? id.slice(3) : null; if (!k || !(t != null ? titles.has(t) : ids.has(id))) bad.push(l.slice(0, 60)); else if (t != null) byT.set(t, k); else byId.set(id, k); }
   for (const r of rows) { const k = byId.get(r[0]) ?? byT.get(r[5]); if (k) { got++; n[k] = (n[k] ?? 0) + 1; } }
   console.log(JSON.stringify({ 분야: Object.fromEntries(Object.entries(n).sort((a, b) => b[1] - a[1])), 분류한대화: got, 모든대화: ids.size, 못알아본줄: bad.slice(0, 5) }, null, 1));
-} else die('쓰는 법: node count.mjs look | gather | report | say | find | rank | pool | tally (파일 첫머리를 보세요)');
+} else die('쓰는 법: node count.mjs look | gather | report | say | find | rank | totals | pool | tally (파일 첫머리를 보세요)');
