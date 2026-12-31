@@ -1,0 +1,1602 @@
+{
+ "en": [
+  {
+   "kind": "phrases",
+   "sample": true,
+   "items": [
+    {
+     "name": "Actually",
+     "count": 78
+    },
+    {
+     "name": "Let's go with",
+     "count": 61
+    },
+    {
+     "name": "Just one more",
+     "count": 44
+    },
+    {
+     "name": "Hmm, okay",
+     "count": 29
+    },
+    {
+     "name": "Real quick",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "Counted from 2,140 messages to Claude",
+    "January 2 – December 24"
+   ]
+  },
+  {
+   "kind": "asks",
+   "sample": true,
+   "items": [
+    {
+     "name": "Make it shorter",
+     "count": 78
+    },
+    {
+     "name": "Try again",
+     "count": 61
+    },
+    {
+     "name": "Pick one",
+     "count": 44
+    },
+    {
+     "name": "Compare these",
+     "count": 29
+    },
+    {
+     "name": "Explain why",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "Requests worded a little differently are merged",
+    "January 2 – December 24"
+   ]
+  },
+  {
+   "kind": "work",
+   "sample": true,
+   "items": [
+    {
+     "name": "Newsletter",
+     "count": 52
+    },
+    {
+     "name": "Landing page",
+     "count": 37
+    },
+    {
+     "name": "Spreadsheets",
+     "count": 30
+    },
+    {
+     "name": "Email replies",
+     "count": 24
+    },
+    {
+     "name": "Talk slides",
+     "count": 19
+    }
+   ],
+   "foot": [
+    "214 chats sorted by kind of work",
+    "January 2 – December 24"
+   ]
+  },
+  {
+   "kind": "longest",
+   "sample": true,
+   "items": [
+    {
+     "name": "Bakery map",
+     "start": "2026-01-12",
+     "end": "2026-12-20"
+    },
+    {
+     "name": "Newsletter",
+     "start": "2026-02-03",
+     "end": "2026-10-30"
+    },
+    {
+     "name": "Moving house",
+     "start": "2026-04-01",
+     "end": "2026-07-18"
+    },
+    {
+     "name": "Spring talk",
+     "start": "2026-08-10",
+     "end": "2026-09-29"
+    }
+   ],
+   "foot": [
+    "From the first to the last day I brought it up",
+    "January 2 – December 24"
+   ]
+  },
+  {
+   "kind": "words",
+   "sample": true,
+   "items": [
+    {
+     "name": "Carousel",
+     "count": 34
+    },
+    {
+     "name": "Sourdough",
+     "count": 26
+    },
+    {
+     "name": "Retention",
+     "count": 15
+    },
+    {
+     "name": "Podcast",
+     "count": 9
+    }
+   ],
+   "foot": [
+    "Words that first came up after January",
+    "January 2 – December 24"
+   ]
+  },
+  {
+   "kind": "worry",
+   "sample": true,
+   "items": [
+    {
+     "name": "Picking a title",
+     "count": 14
+    },
+    {
+     "name": "Ship it now?",
+     "count": 9
+    },
+    {
+     "name": "Which color",
+     "count": 7
+    },
+    {
+     "name": "What order",
+     "count": 5
+    }
+   ],
+   "foot": [
+    "Similar questions are counted together",
+    "January 2 – December 24"
+   ]
+  },
+  {
+   "kind": "swears",
+   "sample": true,
+   "items": [
+    {
+     "name": "No, not that",
+     "count": 31
+    },
+    {
+     "name": "Still broken",
+     "count": 12
+    },
+    {
+     "name": "Why won't it",
+     "count": 8
+    },
+    {
+     "name": "I already said",
+     "count": 6
+    }
+   ],
+   "foot": [
+    "Counted from 2,140 messages to Claude",
+    "January 2 – December 24"
+   ]
+  }
+ ],
+ "ja": [
+  {
+   "kind": "phrases",
+   "sample": true,
+   "items": [
+    {
+     "name": "とりあえず",
+     "count": 78
+    },
+    {
+     "name": "なるほど",
+     "count": 61
+    },
+    {
+     "name": "ちょっと",
+     "count": 44
+    },
+    {
+     "name": "いい感じ",
+     "count": 29
+    },
+    {
+     "name": "ちなみに",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "Claudeに話した2,140件から数えました",
+    "1月2日から12月24日"
+   ]
+  },
+  {
+   "kind": "asks",
+   "sample": true,
+   "items": [
+    {
+     "name": "短くして",
+     "count": 78
+    },
+    {
+     "name": "もう一回",
+     "count": 61
+    },
+    {
+     "name": "比べてみて",
+     "count": 44
+    },
+    {
+     "name": "選んで",
+     "count": 29
+    },
+    {
+     "name": "まとめて",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "言い方が少し違うお願いは一つにまとめました",
+    "1月2日から12月24日"
+   ]
+  },
+  {
+   "kind": "work",
+   "sample": true,
+   "items": [
+    {
+     "name": "ニュースレター",
+     "count": 52
+    },
+    {
+     "name": "商品ページ",
+     "count": 37
+    },
+    {
+     "name": "表の整理",
+     "count": 30
+    },
+    {
+     "name": "メール返信",
+     "count": 24
+    },
+    {
+     "name": "発表資料",
+     "count": 19
+    }
+   ],
+   "foot": [
+    "214件の会話を分野ごとに数えました",
+    "1月2日から12月24日"
+   ]
+  },
+  {
+   "kind": "longest",
+   "sample": true,
+   "items": [
+    {
+     "name": "パン屋の地図",
+     "start": "2026-01-12",
+     "end": "2026-12-20"
+    },
+    {
+     "name": "ニュースレター",
+     "start": "2026-02-03",
+     "end": "2026-10-30"
+    },
+    {
+     "name": "引っ越し準備",
+     "start": "2026-04-01",
+     "end": "2026-07-18"
+    },
+    {
+     "name": "英語の発表",
+     "start": "2026-08-10",
+     "end": "2026-09-29"
+    }
+   ],
+   "foot": [
+    "最初に話した日から最後に話した日まで",
+    "1月2日から12月24日"
+   ]
+  },
+  {
+   "kind": "words",
+   "sample": true,
+   "items": [
+    {
+     "name": "カルーセル",
+     "count": 34
+    },
+    {
+     "name": "ポッドキャスト",
+     "count": 26
+    },
+    {
+     "name": "発酵種",
+     "count": 15
+    },
+    {
+     "name": "継続率",
+     "count": 9
+    }
+   ],
+   "foot": [
+    "2月以降に初めて出てきた言葉です",
+    "1月2日から12月24日"
+   ]
+  },
+  {
+   "kind": "worry",
+   "sample": true,
+   "items": [
+    {
+     "name": "タイトル決め",
+     "count": 14
+    },
+    {
+     "name": "今やるべきか",
+     "count": 9
+    },
+    {
+     "name": "色選び",
+     "count": 7
+    },
+    {
+     "name": "順番の入れ替え",
+     "count": 5
+    }
+   ],
+   "foot": [
+    "似た悩みはまとめて数えました",
+    "1月2日から12月24日"
+   ]
+  },
+  {
+   "kind": "swears",
+   "sample": true,
+   "items": [
+    {
+     "name": "そうじゃなくて",
+     "count": 31
+    },
+    {
+     "name": "なんで動かない",
+     "count": 12
+    },
+    {
+     "name": "さっき言った",
+     "count": 8
+    },
+    {
+     "name": "また違う",
+     "count": 6
+    }
+   ],
+   "foot": [
+    "Claudeに話した2,140件から数えました",
+    "1月2日から12月24日"
+   ]
+  }
+ ],
+ "zh-Hans": [
+  {
+   "kind": "phrases",
+   "sample": true,
+   "items": [
+    {
+     "name": "其实",
+     "count": 78
+    },
+    {
+     "name": "差不多",
+     "count": 61
+    },
+    {
+     "name": "先这样吧",
+     "count": 44
+    },
+    {
+     "name": "一个就好",
+     "count": 29
+    },
+    {
+     "name": "感觉",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "统计自对Claude说的2,140句话",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "asks",
+   "sample": true,
+   "items": [
+    {
+     "name": "再短一点",
+     "count": 78
+    },
+    {
+     "name": "重新来",
+     "count": 61
+    },
+    {
+     "name": "帮我选",
+     "count": 44
+    },
+    {
+     "name": "比较一下",
+     "count": 29
+    },
+    {
+     "name": "整理一下",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "说法略有不同的要求合并计算",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "work",
+   "sample": true,
+   "items": [
+    {
+     "name": "写通讯",
+     "count": 52
+    },
+    {
+     "name": "详情页",
+     "count": 37
+    },
+    {
+     "name": "整理表格",
+     "count": 30
+    },
+    {
+     "name": "回邮件",
+     "count": 24
+    },
+    {
+     "name": "演讲稿",
+     "count": 19
+    }
+   ],
+   "foot": [
+    "把214个对话按类型统计",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "longest",
+   "sample": true,
+   "items": [
+    {
+     "name": "面包店地图",
+     "start": "2026-01-12",
+     "end": "2026-12-20"
+    },
+    {
+     "name": "写通讯",
+     "start": "2026-02-03",
+     "end": "2026-10-30"
+    },
+    {
+     "name": "搬家准备",
+     "start": "2026-04-01",
+     "end": "2026-07-18"
+    },
+    {
+     "name": "英语演讲",
+     "start": "2026-08-10",
+     "end": "2026-09-29"
+    }
+   ],
+   "foot": [
+    "从第一次到最后一次聊到的日子",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "words",
+   "sample": true,
+   "items": [
+    {
+     "name": "轮播图",
+     "count": 34
+    },
+    {
+     "name": "播客",
+     "count": 26
+    },
+    {
+     "name": "天然酵种",
+     "count": 15
+    },
+    {
+     "name": "留存率",
+     "count": 9
+    }
+   ],
+   "foot": [
+    "2月以后第一次出现的词",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "worry",
+   "sample": true,
+   "items": [
+    {
+     "name": "起标题",
+     "count": 14
+    },
+    {
+     "name": "现在做吗",
+     "count": 9
+    },
+    {
+     "name": "选颜色",
+     "count": 7
+    },
+    {
+     "name": "调顺序",
+     "count": 5
+    }
+   ],
+   "foot": [
+    "相似的纠结合并计算",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "swears",
+   "sample": true,
+   "items": [
+    {
+     "name": "不是这个",
+     "count": 31
+    },
+    {
+     "name": "怎么又错了",
+     "count": 12
+    },
+    {
+     "name": "说过了吧",
+     "count": 8
+    },
+    {
+     "name": "还是不行",
+     "count": 6
+    }
+   ],
+   "foot": [
+    "统计自对Claude说的2,140句话",
+    "1月2日至12月24日"
+   ]
+  }
+ ],
+ "zh-Hant": [
+  {
+   "kind": "phrases",
+   "sample": true,
+   "items": [
+    {
+     "name": "其實",
+     "count": 78
+    },
+    {
+     "name": "差不多",
+     "count": 61
+    },
+    {
+     "name": "先這樣吧",
+     "count": 44
+    },
+    {
+     "name": "一個就好",
+     "count": 29
+    },
+    {
+     "name": "感覺",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "統計自對Claude說的2,140句話",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "asks",
+   "sample": true,
+   "items": [
+    {
+     "name": "再短一點",
+     "count": 78
+    },
+    {
+     "name": "重新來",
+     "count": 61
+    },
+    {
+     "name": "幫我選",
+     "count": 44
+    },
+    {
+     "name": "比較一下",
+     "count": 29
+    },
+    {
+     "name": "整理一下",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "說法略有不同的要求合併計算",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "work",
+   "sample": true,
+   "items": [
+    {
+     "name": "寫電子報",
+     "count": 52
+    },
+    {
+     "name": "商品頁面",
+     "count": 37
+    },
+    {
+     "name": "整理表格",
+     "count": 30
+    },
+    {
+     "name": "回信",
+     "count": 24
+    },
+    {
+     "name": "簡報",
+     "count": 19
+    }
+   ],
+   "foot": [
+    "把214個對話按類型統計",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "longest",
+   "sample": true,
+   "items": [
+    {
+     "name": "麵包店地圖",
+     "start": "2026-01-12",
+     "end": "2026-12-20"
+    },
+    {
+     "name": "寫電子報",
+     "start": "2026-02-03",
+     "end": "2026-10-30"
+    },
+    {
+     "name": "搬家準備",
+     "start": "2026-04-01",
+     "end": "2026-07-18"
+    },
+    {
+     "name": "英文演講",
+     "start": "2026-08-10",
+     "end": "2026-09-29"
+    }
+   ],
+   "foot": [
+    "從第一次到最後一次聊到的日子",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "words",
+   "sample": true,
+   "items": [
+    {
+     "name": "輪播圖",
+     "count": 34
+    },
+    {
+     "name": "播客",
+     "count": 26
+    },
+    {
+     "name": "天然酵種",
+     "count": 15
+    },
+    {
+     "name": "留存率",
+     "count": 9
+    }
+   ],
+   "foot": [
+    "2月以後第一次出現的詞",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "worry",
+   "sample": true,
+   "items": [
+    {
+     "name": "想標題",
+     "count": 14
+    },
+    {
+     "name": "現在做嗎",
+     "count": 9
+    },
+    {
+     "name": "選顏色",
+     "count": 7
+    },
+    {
+     "name": "調順序",
+     "count": 5
+    }
+   ],
+   "foot": [
+    "相似的煩惱合併計算",
+    "1月2日至12月24日"
+   ]
+  },
+  {
+   "kind": "swears",
+   "sample": true,
+   "items": [
+    {
+     "name": "不是這個",
+     "count": 31
+    },
+    {
+     "name": "怎麼又錯了",
+     "count": 12
+    },
+    {
+     "name": "說過了吧",
+     "count": 8
+    },
+    {
+     "name": "還是不行",
+     "count": 6
+    }
+   ],
+   "foot": [
+    "統計自對Claude說的2,140句話",
+    "1月2日至12月24日"
+   ]
+  }
+ ],
+ "es": [
+  {
+   "kind": "phrases",
+   "sample": true,
+   "items": [
+    {
+     "name": "O sea",
+     "count": 78
+    },
+    {
+     "name": "A ver",
+     "count": 61
+    },
+    {
+     "name": "Está bien así",
+     "count": 44
+    },
+    {
+     "name": "Solo uno más",
+     "count": 29
+    },
+    {
+     "name": "Por cierto",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "De 2140 mensajes a Claude",
+    "2 de enero – 24 de diciembre"
+   ]
+  },
+  {
+   "kind": "asks",
+   "sample": true,
+   "items": [
+    {
+     "name": "Hazlo más corto",
+     "count": 78
+    },
+    {
+     "name": "Otra vez",
+     "count": 61
+    },
+    {
+     "name": "Elige uno",
+     "count": 44
+    },
+    {
+     "name": "Compara",
+     "count": 29
+    },
+    {
+     "name": "Explícame",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "Pedidos parecidos, contados juntos",
+    "2 de enero – 24 de diciembre"
+   ]
+  },
+  {
+   "kind": "work",
+   "sample": true,
+   "items": [
+    {
+     "name": "Boletín",
+     "count": 52
+    },
+    {
+     "name": "Página de venta",
+     "count": 37
+    },
+    {
+     "name": "Tablas",
+     "count": 30
+    },
+    {
+     "name": "Correos",
+     "count": 24
+    },
+    {
+     "name": "Presentación",
+     "count": 19
+    }
+   ],
+   "foot": [
+    "214 charlas ordenadas por tema",
+    "2 de enero – 24 de diciembre"
+   ]
+  },
+  {
+   "kind": "longest",
+   "sample": true,
+   "items": [
+    {
+     "name": "Boletín",
+     "start": "2026-01-12",
+     "end": "2026-12-20"
+    },
+    {
+     "name": "La mudanza",
+     "start": "2026-02-03",
+     "end": "2026-10-30"
+    },
+    {
+     "name": "Charla en inglés",
+     "start": "2026-04-01",
+     "end": "2026-07-18"
+    },
+    {
+     "name": "Panaderías",
+     "start": "2026-08-10",
+     "end": "2026-09-29"
+    }
+   ],
+   "foot": [
+    "Del primer al último día que lo mencioné",
+    "2 de enero – 24 de diciembre"
+   ]
+  },
+  {
+   "kind": "words",
+   "sample": true,
+   "items": [
+    {
+     "name": "Carrusel",
+     "count": 34
+    },
+    {
+     "name": "Pódcast",
+     "count": 26
+    },
+    {
+     "name": "Masa madre",
+     "count": 15
+    },
+    {
+     "name": "Retención",
+     "count": 9
+    }
+   ],
+   "foot": [
+    "Palabras que aparecieron desde febrero",
+    "2 de enero – 24 de diciembre"
+   ]
+  },
+  {
+   "kind": "worry",
+   "sample": true,
+   "items": [
+    {
+     "name": "Elegir título",
+     "count": 14
+    },
+    {
+     "name": "¿Lo hago ya?",
+     "count": 9
+    },
+    {
+     "name": "Qué color",
+     "count": 7
+    },
+    {
+     "name": "Qué orden",
+     "count": 5
+    }
+   ],
+   "foot": [
+    "Dudas parecidas, contadas juntas",
+    "2 de enero – 24 de diciembre"
+   ]
+  },
+  {
+   "kind": "swears",
+   "sample": true,
+   "items": [
+    {
+     "name": "No, eso no",
+     "count": 31
+    },
+    {
+     "name": "¿Por qué no va?",
+     "count": 12
+    },
+    {
+     "name": "Ya te lo dije",
+     "count": 8
+    },
+    {
+     "name": "Otra vez mal",
+     "count": 6
+    }
+   ],
+   "foot": [
+    "De 2140 mensajes a Claude",
+    "2 de enero – 24 de diciembre"
+   ]
+  }
+ ],
+ "fr": [
+  {
+   "kind": "phrases",
+   "sample": true,
+   "items": [
+    {
+     "name": "Du coup",
+     "count": 78
+    },
+    {
+     "name": "En fait",
+     "count": 61
+    },
+    {
+     "name": "C'est pas mal",
+     "count": 44
+    },
+    {
+     "name": "Juste un",
+     "count": 29
+    },
+    {
+     "name": "Peut-être",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "Compté sur 2 140 messages à Claude",
+    "2 janvier – 24 décembre"
+   ]
+  },
+  {
+   "kind": "asks",
+   "sample": true,
+   "items": [
+    {
+     "name": "Plus court",
+     "count": 78
+    },
+    {
+     "name": "Réessaie",
+     "count": 61
+    },
+    {
+     "name": "Choisis-en un",
+     "count": 44
+    },
+    {
+     "name": "Compare",
+     "count": 29
+    },
+    {
+     "name": "Explique-moi",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "Les demandes proches sont regroupées",
+    "2 janvier – 24 décembre"
+   ]
+  },
+  {
+   "kind": "work",
+   "sample": true,
+   "items": [
+    {
+     "name": "Newsletter",
+     "count": 52
+    },
+    {
+     "name": "Page produit",
+     "count": 37
+    },
+    {
+     "name": "Tableaux",
+     "count": 30
+    },
+    {
+     "name": "E-mails",
+     "count": 24
+    },
+    {
+     "name": "Présentation",
+     "count": 19
+    }
+   ],
+   "foot": [
+    "214 échanges classés par sujet",
+    "2 janvier – 24 décembre"
+   ]
+  },
+  {
+   "kind": "longest",
+   "sample": true,
+   "items": [
+    {
+     "name": "Boulangeries",
+     "start": "2026-01-12",
+     "end": "2026-12-20"
+    },
+    {
+     "name": "Newsletter",
+     "start": "2026-02-03",
+     "end": "2026-10-30"
+    },
+    {
+     "name": "Déménagement",
+     "start": "2026-04-01",
+     "end": "2026-07-18"
+    },
+    {
+     "name": "Exposé anglais",
+     "start": "2026-08-10",
+     "end": "2026-09-29"
+    }
+   ],
+   "foot": [
+    "Du premier au dernier jour où j’en ai parlé",
+    "2 janvier – 24 décembre"
+   ]
+  },
+  {
+   "kind": "words",
+   "sample": true,
+   "items": [
+    {
+     "name": "Carrousel",
+     "count": 34
+    },
+    {
+     "name": "Podcast",
+     "count": 26
+    },
+    {
+     "name": "Levain",
+     "count": 15
+    },
+    {
+     "name": "Rétention",
+     "count": 9
+    }
+   ],
+   "foot": [
+    "Mots apparus à partir de février",
+    "2 janvier – 24 décembre"
+   ]
+  },
+  {
+   "kind": "worry",
+   "sample": true,
+   "items": [
+    {
+     "name": "Choisir le titre",
+     "count": 14
+    },
+    {
+     "name": "On y va ?",
+     "count": 9
+    },
+    {
+     "name": "Quelle couleur",
+     "count": 7
+    },
+    {
+     "name": "Quel ordre",
+     "count": 5
+    }
+   ],
+   "foot": [
+    "Les doutes proches sont regroupés",
+    "2 janvier – 24 décembre"
+   ]
+  },
+  {
+   "kind": "swears",
+   "sample": true,
+   "items": [
+    {
+     "name": "Non, pas ça",
+     "count": 31
+    },
+    {
+     "name": "Ça marche pas",
+     "count": 12
+    },
+    {
+     "name": "Je l'ai déjà dit",
+     "count": 8
+    },
+    {
+     "name": "Encore raté",
+     "count": 6
+    }
+   ],
+   "foot": [
+    "Compté sur 2 140 messages à Claude",
+    "2 janvier – 24 décembre"
+   ]
+  }
+ ],
+ "de": [
+  {
+   "kind": "phrases",
+   "sample": true,
+   "items": [
+    {
+     "name": "Eigentlich",
+     "count": 78
+    },
+    {
+     "name": "Also gut",
+     "count": 61
+    },
+    {
+     "name": "Passt so",
+     "count": 44
+    },
+    {
+     "name": "Nur noch eins",
+     "count": 29
+    },
+    {
+     "name": "Übrigens",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "Gezählt aus 2.140 Nachrichten an Claude",
+    "2. Januar – 24. Dezember"
+   ]
+  },
+  {
+   "kind": "asks",
+   "sample": true,
+   "items": [
+    {
+     "name": "Mach's kürzer",
+     "count": 78
+    },
+    {
+     "name": "Noch mal",
+     "count": 61
+    },
+    {
+     "name": "Such eins aus",
+     "count": 44
+    },
+    {
+     "name": "Vergleiche",
+     "count": 29
+    },
+    {
+     "name": "Erklär mir das",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "Ähnliche Bitten sind zusammengezählt",
+    "2. Januar – 24. Dezember"
+   ]
+  },
+  {
+   "kind": "work",
+   "sample": true,
+   "items": [
+    {
+     "name": "Newsletter",
+     "count": 52
+    },
+    {
+     "name": "Produktseite",
+     "count": 37
+    },
+    {
+     "name": "Tabellen",
+     "count": 30
+    },
+    {
+     "name": "E-Mails",
+     "count": 24
+    },
+    {
+     "name": "Präsentation",
+     "count": 19
+    }
+   ],
+   "foot": [
+    "214 Chats nach Thema sortiert",
+    "2. Januar – 24. Dezember"
+   ]
+  },
+  {
+   "kind": "longest",
+   "sample": true,
+   "items": [
+    {
+     "name": "Bäckereikarte",
+     "start": "2026-01-12",
+     "end": "2026-12-20"
+    },
+    {
+     "name": "Newsletter",
+     "start": "2026-02-03",
+     "end": "2026-10-30"
+    },
+    {
+     "name": "Umzug",
+     "start": "2026-04-01",
+     "end": "2026-07-18"
+    },
+    {
+     "name": "Vortrag",
+     "start": "2026-08-10",
+     "end": "2026-09-29"
+    }
+   ],
+   "foot": [
+    "Vom ersten bis zum letzten Tag im Gespräch",
+    "2. Januar – 24. Dezember"
+   ]
+  },
+  {
+   "kind": "words",
+   "sample": true,
+   "items": [
+    {
+     "name": "Karussell",
+     "count": 34
+    },
+    {
+     "name": "Podcast",
+     "count": 26
+    },
+    {
+     "name": "Sauerteig",
+     "count": 15
+    },
+    {
+     "name": "Bindungsrate",
+     "count": 9
+    }
+   ],
+   "foot": [
+    "Wörter, die ab Februar neu dazukamen",
+    "2. Januar – 24. Dezember"
+   ]
+  },
+  {
+   "kind": "worry",
+   "sample": true,
+   "items": [
+    {
+     "name": "Titel finden",
+     "count": 14
+    },
+    {
+     "name": "Jetzt schon?",
+     "count": 9
+    },
+    {
+     "name": "Welche Farbe",
+     "count": 7
+    },
+    {
+     "name": "Reihenfolge",
+     "count": 5
+    }
+   ],
+   "foot": [
+    "Ähnliche Fragen sind zusammengezählt",
+    "2. Januar – 24. Dezember"
+   ]
+  },
+  {
+   "kind": "swears",
+   "sample": true,
+   "items": [
+    {
+     "name": "Nein, nicht das",
+     "count": 31
+    },
+    {
+     "name": "Geht nicht",
+     "count": 12
+    },
+    {
+     "name": "Hab ich gesagt",
+     "count": 8
+    },
+    {
+     "name": "Schon wieder",
+     "count": 6
+    }
+   ],
+   "foot": [
+    "Gezählt aus 2.140 Nachrichten an Claude",
+    "2. Januar – 24. Dezember"
+   ]
+  }
+ ],
+ "pt": [
+  {
+   "kind": "phrases",
+   "sample": true,
+   "items": [
+    {
+     "name": "Na verdade",
+     "count": 78
+    },
+    {
+     "name": "Tipo assim",
+     "count": 61
+    },
+    {
+     "name": "Tá bom assim",
+     "count": 44
+    },
+    {
+     "name": "Só mais um",
+     "count": 29
+    },
+    {
+     "name": "Aliás",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "Contado em 2.140 mensagens ao Claude",
+    "2 de janeiro – 24 de dezembro"
+   ]
+  },
+  {
+   "kind": "asks",
+   "sample": true,
+   "items": [
+    {
+     "name": "Deixa mais curto",
+     "count": 78
+    },
+    {
+     "name": "De novo",
+     "count": 61
+    },
+    {
+     "name": "Escolhe um",
+     "count": 44
+    },
+    {
+     "name": "Compara",
+     "count": 29
+    },
+    {
+     "name": "Me explica",
+     "count": 22
+    }
+   ],
+   "foot": [
+    "Pedidos parecidos contam juntos",
+    "2 de janeiro – 24 de dezembro"
+   ]
+  },
+  {
+   "kind": "work",
+   "sample": true,
+   "items": [
+    {
+     "name": "Newsletter",
+     "count": 52
+    },
+    {
+     "name": "Página de venda",
+     "count": 37
+    },
+    {
+     "name": "Planilhas",
+     "count": 30
+    },
+    {
+     "name": "E-mails",
+     "count": 24
+    },
+    {
+     "name": "Apresentação",
+     "count": 19
+    }
+   ],
+   "foot": [
+    "214 conversas separadas por tema",
+    "2 de janeiro – 24 de dezembro"
+   ]
+  },
+  {
+   "kind": "longest",
+   "sample": true,
+   "items": [
+    {
+     "name": "Padarias",
+     "start": "2026-01-12",
+     "end": "2026-12-20"
+    },
+    {
+     "name": "Newsletter",
+     "start": "2026-02-03",
+     "end": "2026-10-30"
+    },
+    {
+     "name": "Mudança",
+     "start": "2026-04-01",
+     "end": "2026-07-18"
+    },
+    {
+     "name": "Palestra",
+     "start": "2026-08-10",
+     "end": "2026-09-29"
+    }
+   ],
+   "foot": [
+    "Do primeiro ao último dia em que falei disso",
+    "2 de janeiro – 24 de dezembro"
+   ]
+  },
+  {
+   "kind": "words",
+   "sample": true,
+   "items": [
+    {
+     "name": "Carrossel",
+     "count": 34
+    },
+    {
+     "name": "Podcast",
+     "count": 26
+    },
+    {
+     "name": "Fermentação",
+     "count": 15
+    },
+    {
+     "name": "Retenção",
+     "count": 9
+    }
+   ],
+   "foot": [
+    "Palavras que surgiram a partir de fevereiro",
+    "2 de janeiro – 24 de dezembro"
+   ]
+  },
+  {
+   "kind": "worry",
+   "sample": true,
+   "items": [
+    {
+     "name": "Escolher título",
+     "count": 14
+    },
+    {
+     "name": "Faço agora?",
+     "count": 9
+    },
+    {
+     "name": "Qual cor",
+     "count": 7
+    },
+    {
+     "name": "Qual ordem",
+     "count": 5
+    }
+   ],
+   "foot": [
+    "Dúvidas parecidas contam juntas",
+    "2 de janeiro – 24 de dezembro"
+   ]
+  },
+  {
+   "kind": "swears",
+   "sample": true,
+   "items": [
+    {
+     "name": "Não, isso não",
+     "count": 31
+    },
+    {
+     "name": "Não funciona",
+     "count": 12
+    },
+    {
+     "name": "Já falei isso",
+     "count": 8
+    },
+    {
+     "name": "Errou de novo",
+     "count": 6
+    }
+   ],
+   "foot": [
+    "Contado em 2.140 mensagens ao Claude",
+    "2 de janeiro – 24 de dezembro"
+   ]
+  }
+ ]
+}

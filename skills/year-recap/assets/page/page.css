@@ -21,3 +21,5 @@ button:focus-visible{outline:3px solid var(--c);outline-offset:-3px}
 @media(min-width:760px){#out .full{grid-template-columns:270px minmax(0,1fr);gap:32px}#out .full button{width:auto}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){body{transition:none}}
+:is(html:lang(ja),html:lang(zh)) body{font-family:system-ui,sans-serif}:is(html:lang(ja),html:lang(zh)) #out :is(h2,p){word-break:normal}
+#out :is(h2,h3,p){overflow-wrap:break-word}
