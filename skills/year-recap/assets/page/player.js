@@ -7,10 +7,10 @@ const flat=(d,m)=>{const K=d.match(/[MLHVQCZ]|-?[\d.]+/g),P=[],X=(a,b)=>m[0]*a+m
 const seg=(f,a,b,l)=>{const n=max(1,Math.ceil(l/7));for(let k=1;k<=n;k++){const[p,q]=f(k/n);cur.push(X(p,q),Y(p,q))}x=a;y=b},L=(a,b)=>{const x0=x,y0=y;seg(k=>[mix(x0,a,k),mix(y0,b,k)],a,b,hypot(X(a,b)-X(x,y),Y(a,b)-Y(x,y)))};
 while(i<K.length){if(/[A-Z]/.test(K[i]))c=K[i++];if(c=='Z')L(sx,sy);else if(c=='M'){x=sx=num();y=sy=num();cur=[X(x,y),Y(x,y)];P.push(cur);c='L'}else if(c=='L')L(num(),num());else if(c=='H')L(num(),y);else if(c=='V')L(x,num());
 else{const cubic=c=='C',a=num(),b=num(),p=cubic?num():a,q=cubic?num():b,e=num(),f=num(),x0=x,y0=y;seg(k=>{const r=1-k;return cubic?[r*r*r*x0+3*r*r*k*a+3*r*k*k*p+k*k*k*e,r*r*r*y0+3*r*r*k*b+3*r*k*k*q+k*k*k*f]:[r*r*x0+2*r*k*a+k*k*e,r*r*y0+2*r*k*b+k*k*f]},e,f,1.1*hypot(X(e,f)-X(x,y),Y(e,f)-Y(x,y)))}}return P.map(p=>Float32Array.from(p))};
-const FW0=270,FH0=480;
+const FW0=270,FH0=480,P2=([p,m,f])=>[new Path2D(p),m,f];
 const scenes=CARDS.map(d=>{const G=d.big.map(([p,m,f])=>({c:flat(p,m),f}));for(const g of G){g.x0=g.y0=1e9;g.x1=g.y1=-1e9;for(const p of g.c)for(let k=0;k<p.length;k+=2){g.x0=min(g.x0,p[k]);g.x1=max(g.x1,p[k]);g.y0=min(g.y0,p[k+1]);g.y1=max(g.y1,p[k+1])}g.cx=(g.x0+g.x1)/2;g.cy=(g.y0+g.y1)/2}
 const R=[];for(const g of[...G].sort((a,b)=>a.cy-b.cy)){let r=R.at(-1);if(!r||g.cy>r.y1)R.push(r={y0:g.y0,y1:g.y1,i:R.length});r.y0=min(r.y0,g.y0);r.y1=max(r.y1,g.y1);g.r=r}
-const y0=R[0]?.y0??52,y1=R.at(-1)?.y1??(d.trail?382:546);const fine=cl((min(...G.map(g=>g.x1-g.x0),99)-14)/46,.4,1);return{...d,fine:fine*(d.mild??1),G,R,ink:G[0]?.f??d.ink,lut:ramp(d.stops),y0,y1,h:y1-y0,small:d.small.map(([p,m,f])=>[new Path2D(p),m,f]),F:0,eg:mk(FW0,FH0)}});
+const y0=R[0]?.y0??52,y1=R.at(-1)?.y1??(d.trail?382:546);const fine=cl((min(...G.map(g=>g.x1-g.x0),99)-14)/46,.4,1);return{...d,fine:fine*(d.mild??1),G,R,ink:G[0]?.f??d.ink,lut:ramp(d.stops),y0,y1,h:y1-y0,small:d.small.map(P2),marks:d.grid&&d.grid.marks.map(P2),was:d.link&&{big:d.link.big.map(P2),small:d.link.small.map(P2)},F:0,eg:mk(FW0,FH0)}});
 let OX=0,OY=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fill=(x,S,f,col)=>{for(const g of S.G){x.fillStyle=col||g.f;x.beginPath();for(const p of g.c){for(let k=0;k<p.length;k+=2){if(f)f(p[k],p[k+1],g);else{OX=p[k];OY=p[k+1]}k?x.lineTo(OX,OY):x.moveTo(OX,OY)}x.closePath()}x.fill()}};
 // ---------- 틀 채우기 레터링: 글자 칸은 늘고 줄어도 틈의 굵기는 늘 같다. 글자는 꽉 찬 칸에서 같은 굵기의 틈만 파낸 모양
@@ -90,11 +90,16 @@ const q=1.4142;for(let y=0,i=0;y<FH;y++)for(let x=0;x<FW;x++,i++){let v=ds[i];if
 for(let y=FH-1,i=FW*FH-1;y>=0;y--)for(let x=FW-1;x>=0;x--,i--){let v=ds[i];if(!v)continue;if(x<FW-1)v=min(v,ds[i+1]+1);if(y<FH-1){v=min(v,ds[i+FW]+1);if(x<FW-1)v=min(v,ds[i+FW+1]+q);if(x)v=min(v,ds[i+FW-1]+q)}ds[i]=v}
 for(let i=0;i<ds.length;i++)ds[i]=min(1,ds[i]/72);blur(ds,tm,2);put(3,ds);if(S.calm)S.fc=o;return o};
 const luts=(A,B)=>{const o=new Uint8Array(1024*8);[A,B].forEach((S,j)=>{for(let i=0;i<1024;i++){for(let c=0;c<3;c++)o[(j*1024+i)*4+c]=S.lut[i*3+c];o[(j*1024+i)*4+3]=255}});return o};
-const paint=(x,S,t,a,p)=>{x.fillStyle=S.base;x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';if(S.trail)x.drawImage(S.eg.c,0,0,W,H);draw(x,S,t,a,p);if(!S.trail)x.drawImage(S.eg.c,0,0,W,H);for(const[q,m,f]of S.small){x.save();x.transform(...m);x.fillStyle=f;x.fill(q);x.restore()}};
+// 이어지는 장(link): 번짐으로 넘어가지 않고 앞 장의 그림에서 시작한다. 달력은 그대로 있고 숫자만 바뀌며, 칸이 1월부터 차례로 선명해진다
+const TURN=2.6,turn=(S,t)=>!S.was||LP||still?1:cl(t/TURN),put=(x,[q,m,f])=>{x.save();x.transform(...m);x.fillStyle=f;x.fill(q);x.restore()};
+const lawn=(x,S,u)=>{const C=S.grid.cells,T=S.tone;C.forEach(([X,y,w,h,v],i)=>{const k=S.was?io(cl((u-.24-.52*i/C.length)/.24)):0;x.fillStyle=T[min(v,1)];x.beginPath();x.roundRect(X,y,w,h,2);x.fill();if(v>1&&k>0){x.globalAlpha=k;x.fillStyle=T[v];x.fill();x.globalAlpha=1}});S.marks.forEach(q=>put(x,q))};
+// 제목과 큰 숫자: 앞 장의 것은 위로 납작해지고 이 장의 것이 아래에서 자라난다
+const morph=(x,S,u)=>{const k=io(cl(u/.34)),flat=(y0,y1,at,h,f)=>{if(h<.01)return;x.save();x.beginPath();x.rect(0,y0,W,y1-y0);x.clip();x.translate(0,at*(1-h));x.scale(1,h);f();x.restore()};for(const[y0,y1,i]of[[46,104,0],[122,234,1]]){const pick=(L,c)=>i?L.slice(c):L.slice(0,c);flat(y0,y1,y0,1-k,()=>pick(S.was.big,S.link.cut).forEach(q=>put(x,q)));flat(y0,y1,y1,k,()=>fill(x,{G:pick(S.G,S.cut)}))}x.globalAlpha=1-k;S.was.small.forEach(q=>put(x,q));x.globalAlpha=k;S.small.forEach(q=>put(x,q));x.globalAlpha=1};
+const paint=(x,S,t,a,p)=>{const u=turn(S,t);x.fillStyle=S.base;x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';if(S.trail)x.drawImage(S.eg.c,0,0,W,H);if(S.grid)lawn(x,S,u);if(u<.34)morph(x,S,u);else{draw(x,S,t,a,p);if(!S.trail){x.globalAlpha=S.was?cl((u-.34)/.2):1;x.drawImage(S.eg.c,0,0,W,H);x.globalAlpha=1}S.small.forEach(q=>put(x,q))}};
 // 테마 바꾸기: 글자 모양은 그대로 두고 색만 갈아 끼운다
 let theme=THEME0;const rgb01=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),lum=h=>{const[r,g,b]=hex(h);return .2126*r+.7152*g+.0722*b};
 const palOf=()=>{const c=THEMES[theme].c;return[c[3],c[4],c[2],c[5]].map(rgb01).concat(THEMES[theme].g)};
-const dress=k=>{theme=k;const T=THEMES[k],q=(h,o)=>h&&(o&&h=='#ff4a1c'&&o.base=='#1b2bff'?T.o2:T.c[KEY.indexOf(h)]||h);CARDS.forEach((d,i)=>{const S=scenes[i];S.base=q(d.base);S.back=q(d.back);S.lut=ramp(d.stops.map(([p,c])=>[p,q(c)]));S.G.forEach((g,j)=>g.f=q(d.big[j][2],d));S.ink=S.G[0]?.f??q(d.ink);S.small.forEach((m,j)=>m[2]=q(d.small[j][2]));S.F=0})};
+const dress=k=>{theme=k;const T=THEMES[k],q=(h,o)=>h&&(o&&h=='#ff4a1c'&&o.base=='#1b2bff'?T.o2:T.c[KEY.indexOf(h)]||h);CARDS.forEach((d,i)=>{const S=scenes[i];S.base=q(d.base);S.back=q(d.back);S.lut=ramp(d.stops.map(([p,c])=>[p,q(c)]));S.G.forEach((g,j)=>g.f=q(d.big[j][2],d));S.ink=S.G[0]?.f??q(d.ink);S.small.forEach((m,j)=>m[2]=q(d.small[j][2]));if(d.grid){S.tone=TONES(q(d.grid.off),q(d.grid.on));S.marks.forEach(m=>m[2]=q(d.grid.on))}if(S.was)for(const n of['big','small'])S.was[n].forEach((m,j)=>m[2]=q(d.link[n][j][2]));S.F=0})};
 // 장마다 몇 초마다 되풀이되는지: 모두 6초. 표지는 네 박자, 기둥은 좌우로 살짝 돌고, 흩어지는 글자는 오른쪽 끝만 날린다
 const loopOf=S=>S.fx=='fit'?{T:S.beat*4,n:4,w:0,at:t=>[S.beat*4+t,1]}:{T:6,n:1,w:2*PI/6,at:t=>[t,1]};
 // 스틸컷으로 남길 순간: 빛이 가장 큰 말을 비켜 가는 때
@@ -105,7 +110,7 @@ let TR=.95;const N=scenes.length,amp=t=>io((t-.75)/1.1);let cur=0,to=-1,dir=1,tl
 const mode='melt';let org=[.5,.9],tap=null,onGo=null;
 // 번짐이 시작되는 점: 빛이 머무는 곳(또는 누른 곳)에서 가장 가까운 큰 글자의 한가운데
 const aim=(S,x,y)=>{let b=null,d=1e9;const A=S.G.map(g=>(g.x1-g.x0)*(g.y1-g.y0)),M=max(0,...A)*.4;S.G.forEach((g,i)=>{const e=hypot(g.cx-x,g.cy-y);if(A[i]>=M&&e<d){d=e;b=g}});return b?[cl(b.cx/360,.1,.9),cl(b.cy/360,.2,1.5)]:[.5,.6]};
-const go=(i,man)=>{if(i<0||i>=N||i==cur||to>=0)return;dir=i>cur?1:-1;to=i;k=0;ptr=null;scenes[i].F=0;TR=man&&TS[mode][2]||TS[mode][0];const s=scenes[cur].lit||{x:180,y:300};org=aim(scenes[cur],...(tap?[tap[0]*360,tap[1]*360]:[s.x,s.y]));tap=null;if(onGo&&!onGo())TR=.95;ui&&ui()};
+const go=(i,man)=>{if(i<0||i>=N||i==cur||to>=0)return;if(i==cur+1&&scenes[i].was){cur=i;tl=k=0;ptr=null;ui&&ui();return}dir=i>cur?1:-1;to=i;k=0;ptr=null;scenes[i].F=0;TR=man&&TS[mode][2]||TS[mode][0];const s=scenes[cur].lit||{x:180,y:300};org=aim(scenes[cur],...(tap?[tap[0]*360,tap[1]*360]:[s.x,s.y]));tap=null;if(onGo&&!onGo())TR=.95;ui&&ui()};
 const step=(dt,play)=>{if(to>=0){k+=dt/TR;if(k>=1){cur=to;to=-1;tl=0;k=0;ui&&ui()}}else if(play){tl+=dt;if(tl>=scenes[cur].dur&&cur<N-1)go(cur+1)}};
 const render=(c,x)=>{const Q=c.width/W;x.setTransform(Q,0,0,Q,0,0);const A=scenes[cur],a=still?0:amp(tl),ta=tl+(to<0?0:k*TR);glow(A,ta,a,ptr);if(to<0){paint(x,A,ta,a,ptr);return}const B=scenes[to];if(!B.F)glow(B,0,0,null);const e=io(k),part=(S,y,h,t,a)=>{if(h<.3)return;x.save();x.beginPath();x.rect(0,y,W,h);x.clip();x.translate(0,y);x.scale(1,h/H);paint(x,S,t,a,null);x.restore()};
 if(dir>0){part(A,0,H*(1-e),ta,a);part(B,H*(1-e),H*e,0,0)}else{part(B,0,H*e,0,0);part(A,H*e,H*(1-e),ta,a)}};

@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { build } from './cards.mjs';
 const P = new URL('../assets/page/', import.meta.url), rd = f => fs.readFileSync(new URL(f, P), 'utf8');
-export const THEMES = new Function(rd('themes.js') + ';return{THEMES,THEME0,KEY}')();
+export const THEMES = new Function(rd('fx.js') + rd('themes.js') + ';return{THEMES,THEME0,KEY,TONES}')();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const CNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟'];
+const CNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'];
 export const page = (R, dir, theme = THEMES.THEME0) => {
   if (!THEMES.THEMES[theme]) throw Error(`모르는 테마: ${theme}. 쓸 수 있는 것: ${Object.keys(THEMES.THEMES).join(', ')}`);
-  const C = build(R), N = C.length, T = C.map(c => esc(c.title)), Y = R.year, has = f => fs.existsSync(path.join(dir, f)), full = has('full.mp4'), loops = C.every((_, i) => has(`loop${i}.mp4`)), sec = Math.round(C.reduce((a, c) => a + c.dur, 0) + (N - 1) * 1.25), name = R.name ? esc(R.name) + '님의 ' : '';
+  const C = build(R), N = C.length, T = C.map(c => esc(c.title)), Y = R.year, has = f => fs.existsSync(path.join(dir, f)), full = has('full.mp4'), loops = C.every((_, i) => has(`loop${i}.mp4`)), sec = Math.round(C.reduce((a, c) => a + c.dur, 0) + (N - 1 - C.filter(c => c.link).length) * 1.25), name = R.name ? esc(R.name) + '님의 ' : '';
   const li = (i, m, g) => `<li>${m}<b>${T[i]}</b><button type="button" data-get="${g}" data-i="${i}" aria-label="${T[i]} 저장">저장</button></li>`;
   const themes = Object.entries(THEMES.THEMES).sort(([a], [b]) => (b == theme) - (a == theme)).map(([k, t]) => `<button type="button" data-t="${k}"><span aria-hidden="true">${[3, 4, 2, 5].map(i => `<b style="background:${t.c[i]}"></b>`).join('')}</span>${t.n}</button>`).join('');
   const css = rd('page.css'), js = [rd('fx.js'), rd('themes.js').replace(/const THEME0='\w+'/, `const THEME0='${theme}'`), rd('trans.js'), rd('grain.js'), rd('player.js').replace('/*OUT*/', () => rd('out.js'))].join('\n');

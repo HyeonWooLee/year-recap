@@ -1,5 +1,6 @@
 // recap.json의 내용을 표지와 카드의 글자 윤곽으로 바꾼다. 내용은 여기에 적지 않는다.
 import { line, one, glyph, has } from './font.mjs';
+import { totals } from './totals.mjs';
 const I = '#0b0b0d', Wt = '#f3f2ee', O = '#ff4a1c', B = '#1b2bff', Y0 = 52, H0 = 494, X0 = 14, W0 = 332;
 export class RecapError extends Error { }
 const bad = (id, m) => { throw new RecapError(`[${id}] ${m}`); };
@@ -49,14 +50,16 @@ const list = (d, id, K, i, n) => {
   if (!d.foot?.length || d.foot.length > 2) bad(id, 'foot은 한 줄이나 두 줄이어야 해요.'); d.foot.forEach((t, j) => sm.push(cap(id, t, 16, 606 + j * 18, K.ink, 13)));
   return { big, sm, items };
 };
-export const KINDS = Object.keys(KIND);
+const TOTAL = totals({ fill, put, cap, edge, bad, I, Wt, O, B, X0, W0, TOP, TH, CALM });
+export const KINDS = [...Object.keys(TOTAL), ...Object.keys(KIND)];
 export const build = R => {
   if (!Number.isInteger(R.year) || R.year < 2000 || R.year > 2099) throw new RecapError('year는 2026처럼 네 자리 숫자예요.');
-  const L = need('cards', R.cards, 3, 7, '카드'), n = L.length, out = [];
-  const c = R.cover ?? {}, NUM = ['', '', '', 'Three', 'Four', 'Five', 'Six', 'Seven'][n];
+  const L = need('cards', R.cards, 3, 10, '카드'), n = L.length, out = []; need('cards', L.filter(d => !TOTAL[d.kind]), 3, 7, '순위 카드');
+  const c = R.cover ?? {}, NUM = ['', '', '', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n];
   out.push({ fx: 'fit', kind: 'cover', title: '표지', label: `Recap ${R.year}`, year: R.year, big: [], small: [cap('cover', c.head ?? 'Year in review', 16, 34, Wt, 16), ...(c.lines ?? [`${NUM} things from my year`]).slice(0, 2).map((t, i) => cap('cover', t, 16, 582 + i * 25, Wt, 17))], base: I, stops: [[0, I], [.37, B], [.555, '#b9c4ff'], [.685, '#ffd9cb'], [.95, O], [1, O]], dur: 5.6, beat: 1.5, clip: 1, back: '', ink: O, soft: 4, reach: 17000, trail: 1 });
   const seen = new Set();
-  const errs = []; L.forEach((d, i) => { try { const K = KIND[d.kind]; if (!K) throw new RecapError(`모르는 카드: ${d.kind}. 쓸 수 있는 것: ${KINDS.join(', ')}`); if (seen.has(d.kind)) bad(d.kind, '같은 카드가 두 번 있어요.'); seen.add(d.kind); if (!d.sample && !d.evidence) bad(d.kind, 'evidence에 무엇을 어떻게 셌는지 적어 주세요. 지어낸 내용이면 sample: true.');
+  const errs = []; L.forEach((d, i) => { try { const K = KIND[d.kind] ?? TOTAL[d.kind]; if (!K) throw new RecapError(`모르는 카드: ${d.kind}. 쓸 수 있는 것: ${KINDS.join(', ')}`); if (seen.has(d.kind)) bad(d.kind, '같은 카드가 두 번 있어요.'); seen.add(d.kind); if (!d.sample && !d.evidence) bad(d.kind, 'evidence에 무엇을 어떻게 셌는지 적어 주세요. 지어낸 내용이면 sample: true.');
+    if (TOTAL[d.kind]) { out.push(K({ ...d, year: R.year }, i, n, out.at(-1))); return; }
     const { big, sm, items } = list({ ...d, year: R.year }, d.kind, K, i, n), head = d.head ?? K.head;
     // 글자는 가만히 두고 빛만 옮겨 다닌다. calm은 빛이 출발하는 자리, 스틸컷에서는 1위 둘레에 머문다
     out.push({ kind: d.kind, title: head, label: [`${head}. ${items.map(q => `${items.findIndex(z => z.v == q.v) + 1}위 ${q.t} ${q.v}${d.unit ?? K.unit}`).join(', ')}`, ...d.foot].join('. '), big, small: sm, base: K.base, stops: edge[K.base], fx: 'wave', calm: CALM, quiet: TOP + TH + 2, soft: 2, mild: .62, reach: 5500, dur: 5.2, beat: 2, clip: 0, back: '', ink: '', trail: 0 }); } catch (e) { if (e instanceof RecapError) errs.push(e.message); else errs.push(`[${d.kind}] ${e.message}`); } });

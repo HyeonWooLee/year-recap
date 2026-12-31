@@ -10,6 +10,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { cards, sumUp } from './totals.mjs';
 const ME = fileURLToPath(import.meta.url), die = m => { console.error(m); process.exit(2); };
 export const KINDS = ['phrases', 'asks', 'longest', 'words', 'worry', 'swears'];
 const key = s => String(s).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
@@ -29,10 +30,10 @@ const run = () => {
     const twice = says.filter(r => had.has(r.k)).length; if (twice) die(`다른 계정에서 이미 센 말이 ${twice}마디 있어요. gather에 --handoff ${file} --label ${label}을 붙여 다시 모으고 다시 세어 주세요.`);
     const groups = {}; for (const k of KINDS) { const f = tsv(k); if (f.length > 1) die(`${f.join('과 ')}이 둘 다 있어요. 하나만 남겨 주세요.`); if (!f.length) continue; const res = Object.fromEntries(fs.readFileSync(F(f[0]), 'utf8').split('\n').filter(l => l.trim()).map(l => l.split('\t').map(s => s.trim()))), R = count('rank', F(f[0]), ...(k == 'longest' ? ['--spans'] : [])); groups[k] = { titles: R.titles, items: R.순위.map(q => ({ name: q.name, re: res[q.name], n: k == 'worry' ? q.줄 : q.count, a: q.처음, b: q.마지막, ...(q.구간 ? { spans: q.구간 } : {}) })) }; }
     const T = fs.existsSync(F('labels.tsv')) ? count('tally', F('labels.tsv')) : null; if (!T && !Object.keys(groups).length) die(`담을 순위가 없어요. ${KINDS.join('.tsv, ')}.tsv나 labels.tsv를 작업 폴더에 두고 불러 주세요.`);
-    const part = { label, a: g.처음, b: g.마지막, says: says.filter(r => !r.long).length, chats: g.대화, from: g.출처, marks: [...says.map(r => r.k), ...JSON.parse(fs.readFileSync(F('left.json'), 'utf8'))].join(''), groups, work: T ? { n: T.분야, sorted: T.분류한대화 } : null, pool: count('pool') };
+    const part = { label, a: g.처음, b: g.마지막, says: says.filter(r => !r.long).length, chats: g.대화, from: g.출처, marks: [...says.map(r => r.k), ...JSON.parse(fs.readFileSync(F('left.json'), 'utf8'))].join(''), totals: count('totals', '--raw'), groups, work: T ? { n: T.분야, sorted: T.분류한대화 } : null, pool: count('pool') };
     h.parts = [...h.parts.filter(p => p.label != label), part]; save(h); console.log(`${file}: ${h.parts.map(p => `${p.label} ${p.says}마디`).join(', ')}. 넘기기 전에 show로 보여 주세요.`);
   } else if (cmd == 'show') {
-    for (const p of read(file).parts) { console.log(`\n[${p.label}] ${p.a}~${p.b}, 말 ${p.says}마디, 대화 ${p.chats}개`); for (const [k, g] of Object.entries(p.groups)) console.log(`${k}: ${g.items.filter(q => q.n).map(q => k == 'longest' ? `${q.name} ${q.a}~${q.b}` : `${q.name} ${q.n}`).join(', ')}`); if (p.work) console.log(`work: ${Object.entries(p.work.n).map(([k, n]) => `${k} ${n}`).join(', ')}`); console.log(`되풀이한 짧은 말 ${p.pool.says.length}개: ${p.pool.says.map(q => q[0]).join(' / ')}`); console.log(`대화 제목에 되풀이된 낱말 ${p.pool.titles.length}개: ${p.pool.titles.map(q => q[0]).join(' / ')}`); }
+    for (const p of read(file).parts) { console.log(`\n[${p.label}] ${p.a}~${p.b}, 말 ${p.says}마디, 대화 ${p.chats}개${p.totals ? ', 날마다 말의 수와 이야기한 시간, 토큰 합계' : ''}`); for (const [k, g] of Object.entries(p.groups)) console.log(`${k}: ${g.items.filter(q => q.n).map(q => k == 'longest' ? `${q.name} ${q.a}~${q.b}` : `${q.name} ${q.n}`).join(', ')}`); if (p.work) console.log(`work: ${Object.entries(p.work.n).map(([k, n]) => `${k} ${n}`).join(', ')}`); console.log(`되풀이한 짧은 말 ${p.pool.says.length}개: ${p.pool.says.map(q => q[0]).join(' / ')}`); console.log(`대화 제목에 되풀이된 낱말 ${p.pool.titles.length}개: ${p.pool.titles.map(q => q[0]).join(' / ')}`); }
   } else if (cmd == 'drop') {
     const h = read(file), ks = A.map(key).filter(Boolean); if (!ks.length) die('뺄 말을 적어 주세요.'); let n = 0; const ok = t => { const bad = ks.some(k => key(t).includes(k)); n += bad; return !bad; };
     for (const p of h.parts) { for (const g of Object.values(p.groups)) g.items = g.items.filter(q => ok(q.name + ' ' + q.re)); if (p.work) p.work.n = Object.fromEntries(Object.entries(p.work.n).filter(([k]) => ok(k))); for (const k of ['says', 'titles']) p.pool[k] = p.pool[k].filter(q => ok(q[0])); } save(h); console.log(`${n}개를 뺐어요. add를 다시 부르면 되살아나니, 작업 폴더의 tsv에서도 지워 주세요.`);
@@ -47,7 +48,7 @@ const run = () => {
           const z = ['longest', 'worry'].includes(k) ? null : p.pool[titles ? 'titles' : 'says'].find(q => key(q[0]) == key(name)); if (z) { n += z[1]; each[p.label] = z[1]; rough.push(p.label); if (!a || z[2] < a) a = z[2]; } else blank.push(p.label); }
         return { name, count: n, 처음: a, 마지막: b, 계정별: each, ...(spans.length ? { 가장긴쉼: gap(spans) } : {}), ...(rough.length ? { 어림: rough } : {}), ...(blank.length ? { 못센계정: blank } : {}) }; }).filter(q => q.count).sort((x, y) => k == 'longest' ? Date.parse(y.마지막) - Date.parse(y.처음) - Date.parse(x.마지막) + Date.parse(x.처음) : y.count - x.count); }
     if (P.some(p => p.work)) { const m = {}; for (const p of P) for (const [k, n] of Object.entries(p.work?.n ?? {})) { m[k] ??= { name: k, count: 0, 계정별: {} }; m[k].count += n; m[k].계정별[p.label] = n; } R.work = Object.values(m).sort((a, b) => b.count - a.count); }
-    console.log(JSON.stringify({ 해: h.year, 계정: P.map(p => ({ 이름: p.label, 말: p.says, 대화: p.chats, 처음: p.a, 마지막: p.b, 출처: p.from })), 합계: { 말: sum(p => p.says), 대화: sum(p => p.chats), 분류한대화: sum(p => p.work?.sorted ?? 0), 처음: P.map(p => p.a).sort()[0], 마지막: P.map(p => p.b).sort().at(-1) }, 순위: R }, null, 1));
+    console.log(JSON.stringify({ 해: h.year, 계정: P.map(p => ({ 이름: p.label, 말: p.says, 대화: p.chats, 처음: p.a, 마지막: p.b, 출처: p.from })), 합계: { 말: sum(p => p.says), 대화: sum(p => p.chats), 분류한대화: sum(p => p.work?.sorted ?? 0), 처음: P.map(p => p.a).sort()[0], 마지막: P.map(p => p.b).sort().at(-1) }, 순위: R, ...(P.every(p => p.totals) ? { 총합카드: cards(sumUp(P.map(p => p.totals))) } : {}) }, null, 1));
   } else die('쓰는 법: node handoff.mjs add | show | drop | groups | total 핸드오프.json (파일 첫머리를 보세요)');
 };
 const seenIn = (h, label) => new Set(h.parts.filter(p => p.label != label).flatMap(p => p.marks.match(/.{9}/g) ?? []));
