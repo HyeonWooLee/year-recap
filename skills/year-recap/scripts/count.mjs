@@ -29,7 +29,9 @@ const parts = s => tidy(s).split(/[\n.!?~…]+|(?<=[요다줘죠])\s*,/).map(x =
 // 남에게 보일 카드의 후보에서 미리 빼 두는 말. 다 걸러 내지는 못하니 고른 뒤에 다시 본다
 const PRIV = /(병원|(?<![가-힣])약(을|은|도|이|만)?(?=\s|$)|진단|허리|두통|다이어트|체중|이직|이력서|자기소개서|퇴사|우울|불안장애|임신|수술|통증|대출|부동산|전세|월세|재개발|재건축|분양|분담금|조합원|연봉|월급|빚|적금|주식|코인|청약|보험금|엄마|아빠|남편|아내|여자친구|남자친구|부모님|이혼|결혼)/;
 const need = () => { if (!fs.existsSync(F('says.jsonl'))) die('먼저 gather를 실행해 주세요.'); return jsonl(F('says.jsonl')); };
-const daily = () => { const days = {}, hours = Array(24).fill(0), ids = new Set; for (const r of need()) { const q = days[r.d] ??= [0, new Set]; q[0]++; q[1].add(r.from + r.id); ids.add(r.from + r.id); hours[r.h]++; } return { days: Object.fromEntries(Object.entries(days).map(([d, [n, c]]) => [d, [n, c.size]])), hours, chats: ids.size, tokens: JSON.parse(fs.readFileSync(F('gather.json'), 'utf8')).토큰 ?? [] }; };
+// 대화한 시간 어림: 말과 말 사이가 30분 안이면 이어서 이야기한 것으로 보고, 더 쉬었으면 마지막 답을 읽은 5분만 더한다. 여러 창에서 함께 말해도 겹쳐 세지 않는다
+const daily = () => { const L = need().sort((a, b) => a.t - b.t), days = {}, by = new Map; L.forEach((r, i) => { const q = days[r.d] ??= [0, 0], g = (L[i + 1]?.t - r.t) / 6e4; q[0]++; q[1] += g <= 30 ? g : 5; const k = r.from + r.id; by.set(k, [...by.get(k) ?? [], r.t]); }); for (const q of Object.values(days)) q[1] = Math.round(q[1] * 10) / 10;
+  const many = [...by.values()].filter(v => v.length > 2), flat = many.filter(v => new Set(v).size == 1); return { days, chats: by.size, timed: flat.length * 2 <= many.length, tokens: JSON.parse(fs.readFileSync(F('gather.json'), 'utf8')).토큰 ?? [] }; };
 const top = (m, n) => [...m].sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).slice(0, n);
 
 if (cmd == 'look') console.log(JSON.stringify(look(), null, 1));

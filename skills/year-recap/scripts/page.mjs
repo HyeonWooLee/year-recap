@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { build } from './cards.mjs';
 const P = new URL('../assets/page/', import.meta.url), rd = f => fs.readFileSync(new URL(f, P), 'utf8');
-export const THEMES = new Function(rd('themes.js') + ';return{THEMES,THEME0,KEY,TINT}')();
+export const THEMES = new Function(rd('fx.js') + rd('themes.js') + ';return{THEMES,THEME0,KEY,TONES}')();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const CNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'];
 export const page = (R, dir, theme = THEMES.THEME0) => {
