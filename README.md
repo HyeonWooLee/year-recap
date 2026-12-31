@@ -1,5 +1,7 @@
 # 올해 리캡
 
+[English](README.en.md)
+
 한 해 동안 AI와 며칠을 함께했고 얼마나 이야기했는지, 어떤 말을 많이 했는지를 한 장에 한 주제씩 보여 주는 연말 리캡 스킬이에요. 넘겨 보는 화면, 전체 영상, 장마다 되풀이되는 영상, 스틸컷이 나와요.
 
 ![표지와 카드 세 장이 움직이는 영상](docs/hero.webp)
@@ -19,6 +21,10 @@
 **색 여섯 가지.** 노을, 연하게, 새벽, 이끼, 파랑, 선명하게가 있어요.
 
 ![여섯 가지 색의 표지](docs/themes.jpg)
+
+**여러 언어.** 한국어, 영어, 일본어, 중국어(간체, 번체), 스페인어, 프랑스어, 독일어, 포르투갈어로 나와요. 말한 언어에 맞춰 카드와 버튼, 날짜와 숫자가 바뀌어요. 이탈리아어나 베트남어 같은 언어는 만들 때 옮겨서 넣어요. 아랍어, 히브리어, 힌디어, 태국어 글자는 아직 못 그려요.
+
+![여덟 언어로 만든 '많이 한 말' 카드](docs/languages.jpg)
 
 ## 설치하기
 
@@ -69,4 +75,4 @@ Node 18 이상이면 화면이 만들어져요. 스틸컷 파일은 `@napi-rs/ca
 
 ## 라이선스
 
-코드는 [MIT](LICENSE)예요. 함께 든 글꼴 Gasoek One과 Gothic A1은 SIL Open Font License 1.1이고, 라이선스 글은 `skills/year-recap/assets/fonts`에 있어요.
+코드는 [MIT](LICENSE)예요. 함께 든 글꼴 Gasoek One, Gothic A1, Dela Gothic One, Noto Sans JP, SC, TC는 SIL Open Font License 1.1이고, 라이선스 글은 `skills/year-recap/assets/fonts`에 있어요.

@@ -1,7 +1,13 @@
 // TTF에서 글자 윤곽을 꺼내 1000 단위, 아래가 +y인 경로 문자열로 바꾼다. 설치할 것이 없도록 직접 읽는다.
 import fs from 'node:fs';
 const F = {}, dir = new URL('../assets/fonts/', import.meta.url);
-const FILE = { big: 'GasoekOne.ttf', text: 'GothicA1-Black.ttf' };
+const FILE = { big: 'GasoekOne.ttf', text: 'GothicA1-Black.ttf', ja: 'DelaGothicOne.ttf', jaText: 'NotoSansJP-Black.ttf', hans: 'NotoSansSC-Black.ttf', hant: 'NotoSansTC-Black.ttf' };
+// 같은 한자도 나라마다 모양이 달라서, 리캡의 언어에 맞는 글꼴을 먼저 찾는다
+const HAN = { 'zh-Hans': ['hans', 'hant', 'ja'], 'zh-Hant': ['hant', 'hans', 'ja'] };
+// 큰 글꼴에 없는 글자가 하나라도 있으면(베트남어, 폴란드어, 러시아어 같은 것) 낱말 안에서 두 글꼴이 섞이지 않게 큰 글자를 모두 본문 글꼴로 놓는다
+let han, plain;
+export const useLang = (base, big = '') => { plain = [...big].some(c => /\p{L}/u.test(c) && !cjk(c) && !has('big', c)); han = HAN[base] ?? ['ja', 'hant', 'hans']; cache.clear(); };
+export const cjk = c => /[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff00-\uff65]/.test(c);
 const open = n => {
   if (F[n]) return F[n];
   const b = fs.readFileSync(new URL(FILE[n], dir)), v = new DataView(b.buffer, b.byteOffset, b.length), t = {};
@@ -42,7 +48,7 @@ const open = n => {
 };
 export const has = (n, ch) => open(n).map.has(ch.codePointAt(0));
 // 큰 글꼴에 없는 글자는 본문 글꼴로 대신한다. 둘 다 없으면 멈춘다
-const pick = (n, ch) => { for (const m of [n, 'text']) if (has(m, ch)) return m; throw Error(`글꼴에 없는 글자예요: "${ch}" (이모지와 특수 기호는 빼 주세요)`); };
+const pick = (n, ch) => { for (const m of [...(cjk(ch) ? han.map(k => k == 'ja' && n == 'text' ? 'jaText' : k) : []), ...(plain ? ['text'] : []), n, 'text']) if (has(m, ch)) return m; throw Error(`글꼴에 없는 글자예요: "${ch}" (이모지와 특수 기호는 빼 주세요. 아랍어, 히브리어, 힌디어, 태국어 글자는 아직 못 그려요)`); };
 const cache = new Map();
 export const glyph = (n, ch) => {
   const id = n + ch; if (cache.has(id)) return cache.get(id);
@@ -59,5 +65,7 @@ export const glyph = (n, ch) => {
 };
 const cmd = (P, dx) => P.map(z => { let s = `M${z[0][0] + dx} ${z[0][1]}`; for (let i = 1; i < z.length; i++) if (z[i][2]) s += `L${z[i][0] + dx} ${z[i][1]}`; else { s += `Q${z[i][0] + dx} ${z[i][1]} ${z[i + 1][0] + dx} ${z[i + 1][1]}`; i++; } return s + 'Z'; }).join('');
 // 글 한 줄: 경로 하나와 너비(1000 단위)
-export const line = (n, t, track = -.02) => { let x = 0, d = ''; for (const ch of t) { const g = glyph(n, ch); d += cmd(g.P, Math.round(x)); x += g.adv + track * 1000; } return { d, w: x }; };
-export const one = (n, ch) => { const g = glyph(n, ch); return { d: cmd(g.P, 0), box: g.box }; };
+export const line = (n, t, track = -.02) => { let x = 0, d = ''; for (const ch of String(t).replace(/\s/g, ' ')) { const g = glyph(n, ch); d += cmd(g.P, Math.round(x)); x += g.adv + track * 1000; } return { d, w: x }; };
+// 큰 글자의 악센트와 꼬리는 납작하게 눌러, 줄에 맞춰 늘여도 글자 몸통이 이웃과 비슷한 키로 남게 한다
+const press = (ch, g) => { if (!/\p{Lu}/u.test(ch) || ch.normalize('NFD').length < 2) return g; const top = glyph('big', 'H').box[1], f = y => Math.round(y < top ? top + (y - top) * .45 : y > 0 ? y * .45 : y), [a, b, e, h] = g.box; return { P: g.P.map(z => z.map(([x, y, o]) => [x, f(y), o])), box: [a, f(b), e, f(h)] }; };
+export const one = (n, ch) => { const g = n == 'big' ? press(ch, glyph(n, ch)) : glyph(n, ch); return { d: cmd(g.P, 0), box: g.box }; };
