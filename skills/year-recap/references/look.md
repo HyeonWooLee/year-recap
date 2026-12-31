@@ -31,4 +31,4 @@
 
 ## 글꼴
 
-큰 글자는 Gasoek One, 작은 글은 Gothic A1 Black. 일본어는 Dela Gothic One과 Noto Sans JP, 중국어는 Noto Sans SC와 TC에서 자주 쓰는 한자만 남긴 것을 쓴다. 모두 SIL Open Font License라 함께 나눠도 된다. 나눌 때는 `assets/fonts`의 라이선스 글(`*-OFL.txt`)을 함께 둔다.
+큰 글자는 Gasoek One, 작은 글은 Gothic A1 Black. 일본어는 Dela Gothic One과 Noto Sans JP, 중국어는 Noto Sans SC와 TC에서 자주 쓰는 한자만 남긴 것을 쓴다. 영어처럼 라틴 글자를 쓰는 리캡의 큰 글자는 글꼴이 아니라 `scripts/letters.mjs`가 표지와 같은 글자로 그린다. 모두 SIL Open Font License라 함께 나눠도 된다. 나눌 때는 `assets/fonts`의 라이선스 글(`*-OFL.txt`)을 함께 둔다.

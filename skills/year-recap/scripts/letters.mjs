@@ -62,9 +62,18 @@ const UP = { '\u0301': [[.42, 1], [.52, 0], [.92, 0], [.7, 1]], '\u0300': [[.08,
 const TWO = { '\u0308': [[.1, .43], [.57, .9]], '\u030b': [[.12, .46], [.56, .9]] }, LOW = { '\u0327': [[.4, 0], [.66, 0], [.66, 1], [.3, 1], [.3, .55], [.4, .55]], '\u0328': [[.6, 0], [.86, 0], [.86, .5], [1, .5], [1, 1], [.6, 1]] };
 const split = c => { const [b, ...m] = [...c.normalize('NFD')]; return { b, m }; };
 export const drawn = c => { const { b, m } = split(c); return !!A[b] && m.length < 2 && m.every(k => UP[k] || TWO[k] || LOW[k]); };
-export const width = c => A[split(c).b][0];
-export const letter = (c, x, y, w, h, g) => {
-  const { b, m: [k] } = split(c), hi = k && !LOW[k] ? h * .15 : 0, lo = LOW[k] ? h * .13 : 0, y0 = hi && hi + g * .7, H = h - y0 - lo, t = tools(w, H, g, Math.min(w, H, 150) * .34), out = A[b][1](t).map(P => P.map(([a, c, r]) => [a, c + y0, r]));
+const shape = (c, w, h, g) => {
+  const { b, m: [k] } = split(c), hi = k && !LOW[k] ? h * .115 : 0, lo = LOW[k] ? h * .13 : 0, y0 = hi && hi + g * .5, H = h - y0 - lo, t = tools(w, H, g, Math.min(w, H, 150) * .34), out = A[b][1](t).map(P => P.map(([a, c, r]) => [a, c + y0, r]));
   const put = (L, y, s) => out.push(L.map(([a, c]) => [a * w, y + c * s])); if (UP[k]) put(UP[k], 0, hi); if (TWO[k]) for (const [a, c] of TWO[k]) put([[a, 0], [c, 0], [c, 1], [a, 1]], 0, hi); if (LOW[k]) put(LOW[k], h - lo, lo);
-  return out.map(P => trace(P.map(([a, c, r]) => [a + x, c + y, r]))).join('');
+  return out;
+};
+// 높이마다 글자가 옆으로 어디까지 나와 있는지. side가 1이면 오른쪽 끝, -1이면 왼쪽 끝. 위아래로도 틈만큼 떨어지게 이웃 높이까지 본다
+const ROWS = 48, edge = (S, h, g, side) => { const E = Array(ROWS).fill(-1e9); for (const P of S) P.forEach((p, i) => { const q = P[(i + 1) % P.length], [a, b] = p[1] < q[1] ? [p, q] : [q, p]; for (let r = 0; r < ROWS; r++) { const y0 = r * h / ROWS - g, y1 = (r + 1) * h / ROWS + g; if (b[1] < y0 || a[1] > y1) continue; for (const y of [Math.max(a[1], y0), Math.min(b[1], y1)]) E[r] = Math.max(E[r], side * (b[1] == a[1] ? Math.max(side * a[0], side * b[0]) * side : a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]))); } }); return E; };
+// 두 글자를 얼마나 당겨도 가장 가까운 자리의 틈이 g로 남는지. L 다음의 T처럼 서로 비운 자리로 물려 들어간다
+const tuck = (a, b, w, v, h, g) => { const L = edge(shape(a, w, h, g), h, g, 1), R = edge(shape(b, v, h, g), h, g, -1); let m = Math.min(w, v) * .4; for (let r = 0; r < ROWS; r++) if (L[r] > -1e8 && R[r] > -1e8) m = Math.min(m, w - L[r] - R[r]); return Math.max(0, m); };
+// 한 줄을 x부터 폭 w에 꽉 채운다. 글자를 당겨 남은 폭은 모든 글자가 나눠 갖는다
+export const row = (cs, x, y, w, h) => {
+  const W = cs.map(c => c == ' ' ? .2 : A[split(c).b][0]), S = W.reduce((a, b) => a + b, 0), g = Math.max(2, Math.min(8.5, w / cs.filter(c => c != ' ').length * .15, h * .13)), free = w - g * (cs.length - 1); let u = free / S, T;
+  for (let k = 0; k < 6; k++) { T = cs.map((c, i) => i && c != ' ' && cs[i - 1] != ' ' ? tuck(cs[i - 1], c, u * W[i - 1], u * W[i], h, g) : 0); u = (free + T.reduce((a, b) => a + b, 0)) / S; }
+  return cs.flatMap((c, i) => { x -= T[i]; const at = x; x += u * W[i] + g; return c == ' ' ? [] : [shape(c, u * W[i], h, g).map(P => trace(P.map(([a, c, r]) => [a + at, c + y, r]))).join('')]; });
 };

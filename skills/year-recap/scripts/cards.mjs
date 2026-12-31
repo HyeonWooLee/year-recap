@@ -1,14 +1,14 @@
 // recap.json의 내용을 표지와 카드의 글자 윤곽으로 바꾼다. 내용은 여기에 적지 않는다.
 import { line, one, glyph, cjk, useLang } from './font.mjs';
 import { lang } from './lang.mjs';
-import { drawn, letter, width } from './letters.mjs';
+import { drawn, row } from './letters.mjs';
 import { totals } from './totals.mjs';
 const I = '#0b0b0d', Wt = '#f3f2ee', O = '#ff4a1c', B = '#1b2bff', Y0 = 52, H0 = 494, X0 = 14, W0 = 332;
 export class RecapError extends Error { }
 const bad = (id, m) => { throw new RecapError(`[${id}] ${m}`); };
 const r4 = v => Math.round(v * 1e4) / 1e4;
 // ---------- 글자 놓기
-let block = false; // 라틴 글자를 표지와 같은 글자로 그릴지
+let block; // 표지와 같은 글자로 그릴지. 큰 글자가 모두 그려 둔 라틴 글자일 때만이라 한 리캡 안에서 섞이지 않는다
 let L; // 지금 만드는 리캡의 언어. build가 정한다
 const full = c => /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(c) || cjk(c);
 export const bare = t => [...String(t)].filter(c => !/[\s.,·"'“”‘’…:;()[\]{}\-_/、。，：；・「」『』（）《》]/.test(c)).join('');
@@ -24,7 +24,7 @@ const room = (t, wide, narrow) => [...t].some(full) ? wide : narrow;
 const frame = c => { const [a, b, e, f] = one('big', c).box; return mark(c) ? [a, glyph('big', 'H').box[1], e, 0] : /[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/.test(c) || cjk(c) && (e - a < 600 || f - b < 600) ? [Math.min(a, 50), Math.min(b, -830), Math.max(e, 950), Math.max(f, 70)] : [a, b, e, f]; };
 const stretch = (c, x, y, w, h, fill) => { const { d } = one('big', c), [a, b, e, f] = frame(c), sx = w / (e - a), sy = h / (f - b); return [d, [r4(sx), 0, 0, r4(sy), r4(x - a * sx), r4(y - b * sy)], fill]; };
 // 한 줄을 왼쪽 끝에서 오른쪽 끝까지 채운다. 글자마다 윤곽을 늘이고, 띄어쓰기는 좁게 남긴다
-const fill = (t, x, y, w, h, col, gap = 5) => { if (block) { const cs = seq(t), n = cs.filter(c => c != ' ').length, W = cs.map(c => c == ' ' ? .2 : width(c)), S = W.reduce((a, b) => a + b, 0), g = Math.max(2, Math.min(8.5, w / n * .15, h * .13)), u = (w - g * (cs.length - 1)) / S; return cs.flatMap((c, i) => { const v = u * W[i], p = c == ' ' ? [] : [[letter(c, x, y, v, h, g), [1, 0, 0, 1, 0, 0], col]]; x += v + g; return p; }); } const cs = seq(t), q = cs.map(c => c == ' ' ? SP : wt(c)), S = q.reduce((a, b) => a + b, 0), u = (w - gap * (cs.length - 1)) / S, out = []; cs.forEach((c, i) => { if (c != ' ') out.push(stretch(c, x, y, u * q[i], h, col)); x += u * q[i] + gap; }); return out; };
+const fill = (t, x, y, w, h, col, gap = 5) => { if (block) return row(seq(t), x, y, w, h).map(d => [d, [1, 0, 0, 1, 0, 0], col]); const cs = seq(t), q = cs.map(c => c == ' ' ? SP : wt(c)), S = q.reduce((a, b) => a + b, 0), u = (w - gap * (cs.length - 1)) / S, out = []; cs.forEach((c, i) => { if (c != ' ') out.push(stretch(c, x, y, u * q[i], h, col)); x += u * q[i] + gap; }); return out; };
 const wide = (t, s) => line('text', t).w * s / 1000;
 const put = (t, x, y, s, c, a = 'start') => { const l = line('text', t), k = s / 1000, ox = a == 'end' ? -l.w * k : 0; return [l.d, [r4(k), 0, 0, r4(k), r4(x + ox), r4(y)], c]; };
 // 작은 글: 자리보다 길면 조금 줄이고, 그래도 넘치면 고쳐 달라고 알린다
@@ -65,8 +65,8 @@ const TOTAL = totals({ lang: () => L, fill, put, cap, edge, bad, I, Wt, O, B, X0
 export const KINDS = [...Object.keys(TOTAL), ...Object.keys(KIND)];
 export const build = R => {
   if (!Number.isInteger(R.year) || R.year < 2000 || R.year > 2099) throw new RecapError('year는 2026처럼 네 자리 숫자예요.');
-  L = lang(R.lang, R.text); useLang(L.base, L.ko ? '' : L.up([L.days(2), L.hours(2), L.minutes(2), L.big(1e9), ...(Array.isArray(R.cards) ? R.cards : []).flatMap(d => [d.head ?? L.T[d.kind], ...(Array.isArray(d.items) ? d.items : []).map(q => q.name)])].join('')));
-  const every = L.up([L.days(2), L.hours(2), L.minutes(2), L.big(1.2e9), ...(R.cards ?? []).flatMap(d => [d.head ?? L.T[d.kind], ...(d.items ?? []).map(q => q.name)])].join('')); block = process.env.RECAP_FACE == 'cover' && !L.ko && seq(every).every(c => c == ' ' || drawn(c));
+  L = lang(R.lang, R.text); 
+  const every = L.up([L.days(2), L.hours(2), L.minutes(2), L.big(1.2e9), ...(Array.isArray(R.cards) ? R.cards : []).flatMap(d => [d.head ?? L.T[d.kind], ...(Array.isArray(d.items) ? d.items : []).map(q => q.name)])].join('')); useLang(L.base, L.ko ? '' : every); block = !L.ko && seq(every).every(c => c == ' ' || drawn(c));
   const D = need('cards', R.cards, 3, 10, '카드'), n = D.length, out = []; need('cards', D.filter(d => !TOTAL[d.kind]), 3, 7, '순위 카드');
   const c = R.cover ?? {}, NUM = ['', '', '', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n];
   out.push({ fx: 'fit', kind: 'cover', title: L.t('cover'), label: `Recap ${R.year}`, year: R.year, big: [], small: [cap('cover', c.head ?? 'Year in review', 16, 34, Wt, 16), ...(c.lines ?? [`${NUM} things from my year`]).slice(0, 2).map((t, i) => cap('cover', t, 16, 582 + i * 25, Wt, 17))], base: I, stops: [[0, I], [.37, B], [.555, '#b9c4ff'], [.685, '#ffd9cb'], [.95, O], [1, O]], dur: 5.6, beat: 1.5, clip: 1, back: '', ink: O, soft: 4, reach: 17000, trail: 1 });
