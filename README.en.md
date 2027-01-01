@@ -4,13 +4,23 @@
 
 A year-end recap skill that shows how many days you spent with AI, how long you talked, and what you said the most, one topic per page. You get a page to flip through, a full video, a looping video for each page, and still images.
 
-<p align="center"><a href="https://claude.ai/new?q=Make%20my%20year%20recap.%20Get%20https%3A%2F%2Fgithub.com%2FHyeonWooLee%2Fyear-recap%20with%20git%20clone%20--depth%201%2C%20then%20read%20SKILL.md%20and%20references%2Fplaces.md%20in%20its%20skills%2Fyear-recap%20folder%20and%20follow%20them."><img src="docs/start-en.png" height="64" alt="Make mine in Claude"></a></p>
-
-The button opens a new Claude chat with the request already written. Nothing to install, just press send. It uses your Claude chats, and on the free plan it first shows you how to export and upload them. To count Claude Code or Codex conversations too, see [Install](#install).
-
 ![The same card in eight languages](docs/languages.jpg)
 
 All words and numbers in the pictures are made up.
+
+The button opens a new Claude chat with this request already written. Nothing to install, just press send.
+
+```text
+Make my year recap.
+https://github.com/HyeonWooLee/year-recap
+Get this repo with git clone --depth 1, then read
+SKILL.md and references/places.md in its
+skills/year-recap folder and follow them.
+```
+
+<p align="center"><a href="https://claude.ai/new?q=Make%20my%20year%20recap.%0Ahttps%3A%2F%2Fgithub.com%2FHyeonWooLee%2Fyear-recap%0AGet%20this%20repo%20with%20git%20clone%20--depth%201%2C%20then%20read%0ASKILL.md%20and%20references%2Fplaces.md%20in%20its%0Askills%2Fyear-recap%20folder%20and%20follow%20them."><img src="docs/start-en.png" height="64" alt="Make mine in Claude"></a></p>
+
+It uses your Claude chats, and on the free plan it first shows you how to export and upload them. To count Claude Code or Codex conversations too, see [Install](#install).
 
 ## Languages
 
