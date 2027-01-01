@@ -4,6 +4,10 @@
 
 한 해 동안 AI와 며칠을 함께했고 얼마나 이야기했는지, 어떤 말을 많이 했는지를 한 장에 한 주제씩 보여 주는 연말 리캡 스킬이에요. 넘겨 보는 화면, 전체 영상, 장마다 되풀이되는 영상, 스틸컷이 나와요.
 
+<p align="center"><a href="https://claude.ai/new?q=%EC%98%AC%ED%95%B4%20%EB%A6%AC%EC%BA%A1%20%EB%A7%8C%EB%93%A4%EC%96%B4%EC%A4%98.%20https%3A%2F%2Fgithub.com%2FHyeonWooLee%2Fyear-recap%20%EB%A5%BC%20git%20clone%20--depth%201%20%EB%A1%9C%20%EB%B0%9B%EC%95%84%EC%84%9C%2C%20skills%2Fyear-recap%20%ED%8F%B4%EB%8D%94%EC%9D%98%20SKILL.md%EC%99%80%20references%2Fplaces.md%EB%A5%BC%20%EC%9D%BD%EA%B3%A0%20%EA%B7%B8%EB%8C%80%EB%A1%9C%20%EB%94%B0%EB%9D%BC%20%ED%95%B4%EC%A4%98."><img src="docs/start-ko.png" height="64" alt="클로드에서 바로 만들기"></a></p>
+
+버튼을 누르면 부탁할 말이 적힌 클로드 새 대화가 열려요. 설치 없이 보내기만 누르면 돼요. 클로드 채팅에서 나눈 대화로 만들고, 무료 요금제면 대화 파일을 받아 올리는 법을 먼저 알려 줘요. 클로드 코드나 코덱스 대화까지 세려면 아래 [설치하기](#설치하기)를 따라 주세요.
+
 ![표지와 카드 세 장이 움직이는 영상](docs/hero.webp)
 
 영상과 그림 속 말과 숫자는 모두 지어낸 예시예요.
