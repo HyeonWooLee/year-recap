@@ -19,7 +19,7 @@ references/places.md in
 skills/year-recap, follow them.
 ```
 
-<p align="center"><a href="https://claude.ai/new?q=Make%20my%20year%20recap.%0Agithub.com%2FHyeonWooLee%2Fyear-recap%0AGet%20this%20repo%20with%20git%20clone%2C%0Aread%20SKILL.md%20and%0Areferences%2Fplaces.md%20in%0Askills%2Fyear-recap%2C%20follow%20them."><img src="docs/start-en.png" height="64" alt="Make mine in Claude"></a></p>
+<p align="center"><a href="https://claude.ai/new?q=Make%20my%20year%20recap.%0Agithub.com%2FHyeonWooLee%2Fyear-recap%0AGet%20this%20repo%20with%20git%20clone%2C%0Aread%20SKILL.md%20and%0Areferences%2Fplaces.md%20in%0Askills%2Fyear-recap%2C%20follow%20them."><img src="docs/start-en.png" height="44" alt="Make mine in Claude"></a></p>
 
 It uses your Claude chats, and on the free plan it first shows you how to export and upload them. To count Claude Code or Codex conversations too, see [Install](#install).
 
