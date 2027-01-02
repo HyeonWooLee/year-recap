@@ -8,6 +8,21 @@
 
 영상과 그림 속 말과 숫자는 모두 지어낸 예시예요.
 
+버튼을 누르면 이 말이 적힌 클로드 새 대화가 열려요. 설치 없이 보내기만 누르면 돼요.
+
+```text
+올해 리캡 만들어줘.
+github.com/HyeonWooLee/year-recap
+이 레포를 git clone으로 받아서
+skills/year-recap 폴더의
+SKILL.md, references/places.md
+읽고 그대로 따라 해줘.
+```
+
+<p align="center"><a href="https://claude.ai/new?q=%EC%98%AC%ED%95%B4%20%EB%A6%AC%EC%BA%A1%20%EB%A7%8C%EB%93%A4%EC%96%B4%EC%A4%98.%0Agithub.com%2FHyeonWooLee%2Fyear-recap%0A%EC%9D%B4%20%EB%A0%88%ED%8F%AC%EB%A5%BC%20git%20clone%EC%9C%BC%EB%A1%9C%20%EB%B0%9B%EC%95%84%EC%84%9C%0Askills%2Fyear-recap%20%ED%8F%B4%EB%8D%94%EC%9D%98%0ASKILL.md%2C%20references%2Fplaces.md%0A%EC%9D%BD%EA%B3%A0%20%EA%B7%B8%EB%8C%80%EB%A1%9C%20%EB%94%B0%EB%9D%BC%20%ED%95%B4%EC%A4%98."><img src="docs/start-ko.png" height="44" alt="클로드에서 바로 만들기"></a></p>
+
+클로드 채팅에서 나눈 대화로 만들고, 무료 요금제면 대화 파일을 받아 올리는 법을 먼저 알려 줘요. 클로드 코드나 코덱스 대화까지 세려면 아래 [설치하기](#설치하기)를 따라 주세요.
+
 ## 이런 게 나와요
 
 **이어지는 영상.** 카드가 녹아서 다음 카드로 넘어가요. 아래는 두 배로 빠르게 돌린 것이에요. [원래 속도 영상 내려받기](docs/recap.mp4?raw=true)

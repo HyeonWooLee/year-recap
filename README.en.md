@@ -8,6 +8,21 @@ A year-end recap skill that shows how many days you spent with AI, how long you 
 
 All words and numbers in the pictures are made up.
 
+The button opens a new Claude chat with this request already written. Nothing to install, just press send.
+
+```text
+Make my year recap.
+github.com/HyeonWooLee/year-recap
+Get this repo with git clone,
+read SKILL.md and
+references/places.md in
+skills/year-recap, follow them.
+```
+
+<p align="center"><a href="https://claude.ai/new?q=Make%20my%20year%20recap.%0Agithub.com%2FHyeonWooLee%2Fyear-recap%0AGet%20this%20repo%20with%20git%20clone%2C%0Aread%20SKILL.md%20and%0Areferences%2Fplaces.md%20in%0Askills%2Fyear-recap%2C%20follow%20them."><img src="docs/start-en.png" height="44" alt="Make mine in Claude"></a></p>
+
+It uses your Claude chats, and on the free plan it first shows you how to export and upload them. To count Claude Code or Codex conversations too, see [Install](#install).
+
 ## Languages
 
 Cards, buttons, dates, and numbers follow the language you speak: English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, and Portuguese. For others, such as Italian or Vietnamese, the skill translates the text while it builds. Arabic, Hebrew, Hindi, and Thai letters can't be drawn yet.
